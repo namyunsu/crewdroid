@@ -18,3 +18,16 @@ Each API on a fresh crew device (profile s22, one device at a time). WebView che
 | `com.android.vending` installed | yes, `/product/app/LicenseChecker` 1.8 | yes, `/product/app/LicenseChecker` 1.8 | yes, `/product/app/LicenseChecker` 1.8 |
 | `com.android.chrome` installed | no | no | no |
 | Accounts on the device (`dumpsys account`) | 0 | 0 | 0 |
+| Stylus / handwriting onboarding window after the first typed text (T86, `node scripts/check-stylus.mjs`; `dumpsys window` + `screen`, probe `check=form`) | none (typed text in the field, focus stays on the probe) | none (same) | none (same) |
+| On-screen keyboard (2026-12-19, `ime list -a -s`; field focused in the probe `check=form`) | none installed | none installed | `com.android.inputmethod.latin`; takes no room by default, 783 px of 2340 after `env <serial> keyboard on`, taps on it type, its keys are blank in screenshots |
+
+## WebView apps and guest RAM (2026-12-19, API 36, s24ultra, one device)
+
+A WebView page makes 20 photos of 12 MP (canvas, JPEG, base64, IndexedDB) and is covered by the home screen twice, 5 runs; then a page that only allocates memory until Android kills it, 3 runs. Not a real app.
+
+| | 896 MB (default) | `--ram 2048` |
+|---|---|---|
+| Runs in which lowmemorykiller killed the page (`com.android.webview:sandboxed_process`) | 1 of 5 | 0 of 5 |
+| Mean time of the photo work | 39.6 s | 21.4 s |
+| Memory the page held before it was killed | 275 / 300 / 275 MB | 1425 / 1250 / 1150 MB |
+| Host RAM idle / peak | 1506 / 1605 MB | 2672 / 2758 MB |

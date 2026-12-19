@@ -198,6 +198,8 @@ crewdroid runs Google's `google_atd` images (chosen for lightness). Measured on 
 | Chrome: `com.android.chrome` not installed; `VIEW https://` goes to a stub browser (`fakesystemapp`), on API 36 to a chooser with the WebView shell ([measured](docs/measurements/atd-limits.md)) | Custom Tabs and browser links, browser-based OAuth redirects back into the app | the app's own WebView: the system WebView (91 / 113 / 133) rendered a local page on all three APIs ([measured](docs/measurements/atd-limits.md)); else a real phone |
 | A camera app on API 31 and 34: `IMAGE_CAPTURE` resolves to nothing (API 36 has `com.android.camera2`) ([measured](docs/measurements/atd-limits.md)) | camera-intent photo pickers ("take a photo" buttons) | `adb push` a picture, then the app's own picker; the system photo picker (`PICK_IMAGES`) resolves on API 34 and 36, not on 31 ([measured](docs/measurements/atd-limits.md)). A real camera: a real phone |
 | A launcher: `MAIN/HOME` is an empty stub (`fakesystemapp` `EmptyHomeActivity`) on all three APIs ([measured](docs/measurements/atd-limits.md)) | home-screen widgets, shortcuts, launcher badges | a real phone |
+| An on-screen keyboard on API 31 and 34: no input method installed; API 36 has one, hidden by default ([measured](docs/measurements/atd-limits.md)) | checking whether the keyboard covers a field | `env <serial> keyboard on` on an API 36 device (the default image); the keys are blank in screenshots, the room they take is real |
+| RAM for WebView apps: the default guest has 896 MB; in the same 20-photo page work Android killed the page in 1 of 5 runs, with `--ram 2048` in 0 of 5 ([measured](docs/measurements/atd-limits.md)) | Capacitor, Cordova and other hybrid apps reload or lose their page, which looks like an app bug | `up --ram 2048` (about +1.2 GB of host RAM) |
 
 ## Requirements
 
@@ -218,7 +220,8 @@ Every command takes `--json` and exits non-zero on failure.
 | `crewdroid up --count N [--profiles a,b] [--screen WxH[@dpi],...] [--profiles-file f.json]` | boot N emulators with Galaxy profiles or your own screens (any size, e.g. `--screen 3840x2160@320`) |
 | `crewdroid up [--cores 1\|2\|4\|6\|8] [--ram 896..8192]` | pick the guest CPU count and RAM like a real device spec (also `cores`/`ramMB` in a profile, e.g. `a16-lowend`); default 2 cores / 896 MB; a new spec builds its own base snapshot on first use (`docs/measurements/spec.md`) |
 | `crewdroid up [--count N] --wifi` | each device can get its own Wi-Fi address; measured on Windows: 31 of 33 device boots got Wi-Fi from `net wifi`, the 2 misses were API 34 clones (wlan0 never associated), so `net wifi` asks for the access point again after 30 s (`docs/adr/0009-wifi.md`) (adds `-feature -WiFiPacketStream` to the clones, +9.4 % idle RAM; MCP `up` input `wifi: true`). Without it Wi-Fi gets an address on one device at a time. Each clone then sits on its own Wi-Fi network: clones cannot reach each other over Wi-Fi and wlan0 addresses can repeat. Untested on macOS and Linux (`docs/adr/0009-wifi.md`) |
-| `crewdroid down` | kill every `crew-*` emulator |
+| `crewdroid up --avd <name> [--window]` | boot an AVD you made yourself, as is: no clone, no reset, no config change, so its data survives `down` and the next `up --avd` (`crew-*` and `old-avd-*` are refused). `shot`/`screen`/`tap`/`type` work on its serial; the agent helper APK is installed on it |
+| `crewdroid down` | kill every `crew-*` emulator (and the `up --avd` device) |
 | `crewdroid net <serial> airplane\|nodata\|slow\|flaky\|online` | set one device's network state |
 | `crewdroid net <serial> wifi\|cellular\|both\|none` | which link is up: the emulator's "AndroidWifi" access point, mobile data, both, neither; `slow` and `flaky` then act on the chosen link. Every `net` call returns the transport apps see (`default: wifi\|cellular\|none`, `metered`). By default Wi-Fi gets an address on one device at a time; with `up --wifi` each device can (31 of 33 measured device boots), at +9.4 % idle RAM (`docs/adr/0009-wifi.md`) |
 | `crewdroid net <serial> handover [--to wifi\|cellular] [--during <ms>]` | move the default network to the other link while the app keeps running; `--during` = ms with no link in between (default 0: new link first) |
@@ -273,6 +276,7 @@ The probe app has targets for these: `adb -s emulator-5580 shell am start -n dev
 | `rotate <0-3>` | auto-rotate off, fixed rotation |
 | `sensor acceleration x:y:z` | accelerometer value |
 | `dark on|off` / `font <scale>` | night mode / font scale (0.5 to 3) |
+| `keyboard on\|off` | on-screen keyboard takes its room when a field has focus, so a covered field shows (API 36 only: the API 31 and 34 images have no keyboard, `on` fails there; its keys are blank in screenshots) |
 | `locale <pkg> <tags>` | per-app locale, e.g. `locale dev.crewdroid.probe ko-KR,en`; API 33+ only (no shell command for the device-wide locale) |
 | `gsm data home|roaming|searching|denied|off|on` | mobile network registration |
 | `gsm signal <0-31> [--hold <sec>]` | signal strength; the console keeps it 15 s, `--hold` re-sends every 10 s. No read-back exists (console ack only) |

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.8] - 2026-12-19
+
+### Added
+- `up --avd <name> [--window]` (MCP `avd`) boots an AVD you made yourself, as is: no clone, no reset, no config change, so its data survives `down`. `screen`, `shot`, `tap` and `type` work on it; the helper APK is installed on it. `down` stops it too.
+- `env <serial> keyboard on|off`: the on-screen keyboard takes its room when a field has focus, to see whether it covers the field. API 36 only; the API 31 and 34 images have no keyboard and `on` says so.
+- The `up` description, the skills and the README limits say to boot WebView apps with `--ram 2048`: at the default 896 MB Android killed the page in 1 of 5 runs, at 2048 MB in 0 of 5. The default is unchanged.
+
 ## [0.2.7] - 2026-11-06
 
 ### Added
