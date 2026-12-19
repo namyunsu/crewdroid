@@ -73,6 +73,7 @@ mobile-mcp + 기본 에뮬레이터에 비해 crewdroid 가 더하는 것: 더 �
 ```bash
 npx crewdroid setup --yes        # 안드로이드 SDK·이미지가 없으면 설치
 npx crewdroid up --count 3       # S24 Ultra / API 34, Fold5 / API 34, Flip7 / API 36
+npx crewdroid up --avd my-avd [--window]   # 직접 만든 AVD 를 그대로 (복제·초기화 없음, 데이터는 down 뒤에도 남음; 에이전트 도우미 APK 가 설치됨)
 npx crewdroid run --apk app.apk --flow flows/add-item.yaml --server http://127.0.0.1:8080   # 내 앱: 기기마다 내 Maestro 흐름 + 네트워크 장애 + 판정, 버그가 있으면 exit 1
 ```
 
@@ -113,6 +114,8 @@ crewdroid 는 구글의 `google_atd` 이미지를 쓴다 (가벼움 때문에 �
 | 크롬: `com.android.chrome` 없음. `VIEW https://` 는 가짜 브라우저(`fakesystemapp`), API 36 은 WebView 셸과 고르는 창 ([측정](docs/measurements/atd-limits.md)) | Custom Tabs·브라우저 링크, 브라우저로 갔다 앱으로 돌아오는 OAuth | 앱 자체 WebView: 시스템 WebView (91·113·133) 가 세 API 모두 로컬 페이지를 그렸다 ([측정](docs/measurements/atd-limits.md)). 아니면 실제 폰 |
 | API 31·34 의 카메라 앱: `IMAGE_CAPTURE` 가 아무것에도 연결되지 않음 (API 36 은 `com.android.camera2` 있음) ([측정](docs/measurements/atd-limits.md)) | 카메라 인텐트로 사진을 받는 화면 ("사진 찍기" 버튼) | `adb push` 로 사진을 넣고 앱 자체 선택기로. 시스템 사진 선택기(`PICK_IMAGES`)는 API 34·36 에 있고 31 에는 없다 ([측정](docs/measurements/atd-limits.md)). 진짜 카메라는 실제 폰 |
 | 런처: `MAIN/HOME` 이 세 API 모두 빈 껍데기(`fakesystemapp` `EmptyHomeActivity`) ([측정](docs/measurements/atd-limits.md)) | 홈 화면 위젯·바로가기·런처 배지 | 실제 폰 |
+| API 31·34 의 화면 키보드: 입력기가 하나도 없음. API 36 은 있지만 기본은 숨김 ([측정](docs/measurements/atd-limits.md)) | 키보드가 입력칸을 가리는지 확인 | API 36 기기(기본 이미지)에서 `env <serial> keyboard on`. 자판 그림은 스크린샷에 빈 칸으로 나오지만 차지하는 자리는 실제와 같음 |
+| 웹뷰 앱에 필요한 메모리: 기본 기기는 896 MB. 사진 20장을 다루는 같은 작업에서 안드로이드가 페이지를 5회 중 1회 강제 종료, `--ram 2048` 은 5회 중 0회 ([측정](docs/measurements/atd-limits.md)) | Capacitor·Cordova 같은 하이브리드 앱의 화면이 다시 열리거나 사라져 앱 버그처럼 보임 | `up --ram 2048` (PC 메모리 약 1.2 GB 더 씀) |
 
 ## 요구 사항
 

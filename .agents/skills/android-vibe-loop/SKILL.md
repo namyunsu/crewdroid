@@ -26,6 +26,9 @@ In a checkout without the package installed, `crewdroid` = `npx tsx src/cli.ts`.
 
 Edit code, rebuild, then repeat 2-6 on the same device; boot (`up`) only once. Always `down` at the end.
 `devices` lists what is already running (serial, api, profile) if you lost the serial.
+App built on a WebView (Capacitor, Cordova, hybrid)? Boot with `up --ram 2048` (MCP `ram: 2048`): at the default 896 MB Android can kill
+the page, which reloads and looks like an app bug. Check it: `adb -s $SERIAL logcat -d | grep 'lowmemorykiller.*sandboxed_process'`.
+Does the keyboard cover a field? `env $SERIAL keyboard on` (API 36), tap the field, then `shot`: the keyboard is the blank area at the bottom.
 
 Pick `screen` before `tap`/`type`: one line per element, e.g. `[3] btn "Send" #send @540,1210` (role, text, id, centre).
 `tap`, `type`, `swipe` and `key` print the new screen in the same form once it settled, so you need no `screen` call between

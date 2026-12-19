@@ -4,17 +4,17 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus, freemem, release, tmpdir, totalmem } from "node:os";
 import { join } from "node:path";
 import { adb } from "./adb.ts";
-import { avdHome, avdName, checkFleet, checkSpec, coresOf, ramMB } from "./avd.ts";
+import { avdHome, avdName, checkFleet, checkUserAvd, checkSpec, coresOf, ramMB } from "./avd.ts";
 import { buildHelper, helperFresh, startHelper } from "./helper.ts";
 import { checkLevel, setLoad } from "./load.ts";
 import { makeDistinct } from "./identity.ts";
 import { dirBytes, procs, sysImageDir, waitBoot } from "./measure.ts";
-import { CREW_RE, killTree, listProcesses, ramMethod } from "./platform.ts";
+import { CREW_RE, killTree, launchDetached, listProcesses, ramMethod } from "./platform.ts";
 import { proxyStop } from "./proxy.ts";
 import { emulatorPath, sdkRoot } from "./sdk.ts";
 import { compatWarning } from "./compat.ts";
 import { assign, atdImages, loadProfiles, loadProfilesFile, parseScreen, relaunchBlackApis } from "./profiles.ts";
-import { prepare, sleep, start } from "./snapshot.ts";
+import { prepare, sleep, start, userAvdArgs } from "./snapshot.ts";
 import { avdSlim } from "./slim.ts";
 import { startTray, trayClear, trayState } from "./tray.ts";
 
@@ -218,16 +218,56 @@ export async function measureUp(count: number, basePort = 5580, idleSec = 60, na
   }
 }
 
-// Kills only crewdroid instances: emulator/qemu processes whose command line names an AVD `crew-*`.
-export async function down(): Promise<{ killed: number[]; ports: number[] }> {
+// `up --avd` devices (T84) are not crew-* AVDs: their names and ports are kept here so down() can stop them (and only them).
+const USER_AVDS = () => join(tmpdir(), "crewdroid-user-avds.json");
+const userAvds = (): { name: string; port: number }[] => { try { return JSON.parse(readFileSync(USER_AVDS(), "utf8")); } catch { return []; } };
+const nameRe = (n: string) => `(^|[ @"])${n.replace(/\./g, "\\.")}([ "]|$)`;
+
+// Boots a user-made AVD as is (T84): no clone, -read-only, -wipe-data, -memory/-cores/-gpu or config.ini write, so what the
+// user keeps on it survives down() and the next up --avd. Same return shape as up() for the fields the other commands read.
+export async function upUserAvd(name: string, port = 5580, window = false) {
+  checkUserAvd(name);
   claimEmulators();
-  const list = () => listProcesses(CREW_RE);
+  const serial = `emulator-${port}`;
+  if (await adb(serial, ["get-state"], 5000, false).then(() => true, () => false)) throw new Error(`${serial} already running (crewdroid down?)`);
+  if ((await listProcesses(nameRe(name))).length) throw new Error(`--avd ${name}: already running (an AVD cannot start twice); stop it first`);
+  writeFileSync(USER_AVDS(), JSON.stringify([...userAvds().filter((u) => u.name !== name && u.port !== port), { name, port }]));
+  trayState("starting", [{ serial, port, profile: name, api: 0 }]);
+  startTray();
+  try {
+    const t0 = Date.now();
+    await launchDetached(emulatorPath(), userAvdArgs(name, port, window), join(tmpdir(), `crewdroid-${name}-${port}.log`), window);
+    await waitAdb(serial, t0);
+    const bootSeconds = await waitBoot(serial, t0);
+    // ATD only (ADR 0003): a runtime property, harmless on other images
+    await adb(serial, ["shell", "setprop", "debug.hwui.drawing_enabled", "1"]);
+    // The helper APK goes onto the device (screen/tap/type need it); the user's device is kept when it does not start.
+    const helper = await startHelper(serial);
+    if (!helper.ok) console.error(`WARN agent helper not running on ${serial}: ${helper.note}; screen/tap/type use uiautomator/input`);
+    const size = await adb(serial, ["shell", "wm", "size"]), density = await adb(serial, ["shell", "wm", "density"]);
+    const api = Number(await adb(serial, ["shell", "getprop", "ro.build.version.sdk"])) || 0;
+    trayState("ready", [{ serial, port, profile: name, api }]);
+    return { date: new Date().toISOString(), count: 1, devices: [{ serial, port, avd: name, api, profile: name, wmSize: size, wmDensity: density, bootSeconds: Math.round(bootSeconds * 10) / 10, readySeconds: Math.round((Date.now() - t0) / 100) / 10, helper }] };
+  } catch (e) {
+    await down({ only: name });
+    throw e;
+  }
+}
+
+// Kills only crewdroid instances: emulator/qemu processes whose command line names an AVD `crew-*`, plus the `up --avd` ones.
+// only = one `up --avd` device by name: nothing else is touched.
+export async function down(opts: { only?: string } = {}): Promise<{ killed: number[]; ports: number[] }> {
+  claimEmulators();
+  const mine = userAvds().filter((u) => !opts.only || u.name === opts.only);
+  const re = [...(opts.only ? [] : [CREW_RE]), ...mine.map((u) => nameRe(u.name))].join("|");
+  const list = () => (re ? listProcesses(re) : Promise.resolve([]));
   const procs = await list();
-  const ports = [...new Set(procs.map((p) => Number(p.cmd.match(/-port\s+(\d+)/)?.[1])).filter((p) => p > 0))];
+  const ports = [...new Set([...procs.map((p) => Number(p.cmd.match(/-port\s+(\d+)/)?.[1])).filter((p) => p > 0)])];
   for (const p of ports) await adb(`emulator-${p}`, ["emu", "kill"], 10000).catch(() => {});
   if (ports.length) await sleep(5000);
   await killTree((await list()).map((p) => p.pid));
-  await proxyStop({ clearDevices: false }); // T69: a `proxy start` worker would outlive its devices
+  writeFileSync(USER_AVDS(), JSON.stringify(userAvds().filter((u) => !mine.some((m) => m.name === u.name))));
+  if (!opts.only) await proxyStop({ clearDevices: false }); // T69: a `proxy start` worker would outlive its devices
   trayClear();
   return { killed: procs.map((p) => p.pid), ports };
 }

@@ -21,6 +21,9 @@ export function emulatorArgs(name: string, port: number, readOnly: boolean, extr
     "-feature", `${KNOBS.fileBacked ? "" : "-"}QuickbootFileBacked,${vulkanOn() ? "" : "-"}Vulkan${wifi && readOnly ? ",-WiFiPacketStream" : ""}`, ...(KNOBS.lowRam ? ["-lowram"] : []),
     ...(readOnly ? ["-read-only", ...(KNOBS.coldBoot ? ["-no-snapshot-load"] : [])] : ["-no-snapshot-save"]), ...extra];
 }
+// T84: a user-made AVD as it is: the AVD's own config decides RAM, cores, GPU and snapshots (no -read-only, -wipe-data, -memory, -cores, -gpu).
+export const userAvdArgs = (name: string, port: number, window = false) =>
+  ["-avd", name, "-port", String(port), ...(window ? [] : ["-no-window", "-no-audio"]), "-no-boot-anim"];
 export function start(name: string, port: number, readOnly: boolean, extra: string[] = [], window = false, wifi = false) {
   return launchEmulator(emulatorArgs(name, port, readOnly, extra, window, wifi), join(tmpdir(), `crewdroid-${name}-${port}.log`), window);
 }

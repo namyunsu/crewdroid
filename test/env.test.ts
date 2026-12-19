@@ -20,7 +20,7 @@ test("envSet: invalid serial and values are refused before adb", async () => {
   const cases: [string, string[], RegExp][] = [
     ["battery", ["150"], /battery level/], ["battery", ["50", "usb"], /ac\|unplugged/], ["rotate", ["9"], /rotation/],
     ["geo", ["200", "10"], /longitude/], ["geo", ["10", "95"], /latitude/], ["sensor", ["gyroscope", "1:2:3"], /acceleration/], ["dark", ["maybe"], /on\|off/],
-    ["font", ["9"], /font scale/], ["locale", ["notapkg", "ko-KR"], /package/], ["locale", ["a.b.c", "ko KR"], /BCP-47/],
+    ["font", ["9"], /font scale/], ["keyboard", ["maybe"], /on\|off/], ["locale", ["notapkg", "ko-KR"], /package/], ["locale", ["a.b.c", "ko KR"], /BCP-47/],
     ["gsm", ["data", "gone"], /gsm data/], ["gsm", ["signal", "32"], /signal/], ["sms", ["abc", "hi"], /sender/], ["sms", ["0101", "a\nb"], /one line/],
     ["call", ["0101", "hold"], /accept\|cancel/], ["call", ["x"], /number/], ["nope", [], /unknown env item/],
   ];

@@ -18,6 +18,13 @@ export const avdName = (image: string, spec: Spec = {}) => {
   const base = `crew-${image.replace("/", "-")}`, r = spec.ramMB ?? ramMB(image), c = spec.cores ?? CORES;
   return r === ramMB(image) && c === CORES ? base : `${base}-r${r}-c${c}`;
 };
+// up --avd <name> (T84): a user-made AVD is booted as is, so only names crewdroid does not own and that exist are accepted.
+// The charset keeps the name safe inside the process-matching regex down() builds from it.
+export function checkUserAvd(name: string) {
+  if (!/^[\w.-]+$/.test(name)) throw new Error(`--avd ${name}: use the AVD name (letters, digits, . _ -)`);
+  if (/^(crew-|old-avd-)/.test(name)) throw new Error(`--avd ${name}: crew-* and old-avd-* are crewdroid's own AVDs; plain 'up' manages them`);
+  if (!existsSync(join(avdHome(), `${name}.ini`))) throw new Error(`--avd ${name}: no such AVD in ${avdHome()} (make it in Android Studio or avdmanager)`);
+}
 export const coresOf = (avd: string) => Number(avd.match(/-r\d+-c(\d+)$/)?.[1]) || CORES;
 export const imagePackage = (image: string) => `system-images;${image.replace("/", ";")};${hostAbi()}`;
 export const imageDir = (image: string) => join(sdkRoot(), "system-images", ...image.split("/"), hostAbi());

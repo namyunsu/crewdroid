@@ -2,7 +2,7 @@ import { z } from "zod";
 import { adb, assertSerial } from "./adb.ts";
 import type { Tool } from "./mcp.ts";
 
-export const ENV_WHAT = ["geo", "battery", "rotate", "sensor", "dark", "font", "locale", "gsm", "sms", "call", "show"] as const;
+export const ENV_WHAT = ["geo", "battery", "rotate", "sensor", "dark", "font", "keyboard", "locale", "gsm", "sms", "call", "show"] as const;
 export const GSM_DATA = ["home", "roaming", "searching", "denied", "off", "on"] as const;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -46,6 +46,8 @@ const rotation = async (s: string) => ({
 });
 const dark = async (s: string) => (await sh(s, "cmd uimode night")).match(/Night mode: (\w+)/)?.[1] ?? "?";
 const font = async (s: string) => { const v = (await sh(s, "settings get system font_scale")).trim(); return v === "null" ? 1 : Number(v); };
+// Only the API 36 google_atd image has an IME. Off = the IME window opens but takes no room (hardware keyboard present).
+const keyboard = async (s: string) => (await sh(s, "ime list -s")).trim() === "" ? "none" : (await sh(s, "settings get secure show_ime_with_hard_keyboard")).trim() === "1" ? "on" : "off";
 const gsmData = async (s: string) => (await emu(s, "gsm", "status")).match(/data state:\s*(\w+)/)?.[1] ?? "?";
 const accel = async (s: string) => (await emu(s, "sensor", "get", "acceleration")).match(/acceleration = (\S+)/)?.[1] ?? "?";
 const callState = async (s: string) => {
@@ -64,12 +66,12 @@ const geoSeen = async (s: string) => {
 
 export async function envShow(serial: string) {
   assertSerial(serial);
-  const [b, r, d, f, g, a, c, geo, api] = await Promise.all([battery(serial), rotation(serial), dark(serial), font(serial), gsmData(serial), accel(serial), callState(serial), geoSeen(serial), sh(serial, "getprop ro.build.version.sdk")]);
+  const [b, r, d, f, k, g, a, c, geo, api] = await Promise.all([battery(serial), rotation(serial), dark(serial), font(serial), keyboard(serial), gsmData(serial), accel(serial), callState(serial), geoSeen(serial), sh(serial, "getprop ro.build.version.sdk")]);
   const props = (await sh(serial, "getprop persist.sys.locale; getprop ro.product.locale")).split(/\r?\n/);
-  return { serial, what: "show", api: Number(api), geo, battery: b, rotation: r, acceleration: a, dark: d, font: f, locale: { persist: props[0] || null, product: props[1] || null }, gsmData: g, call: c };
+  return { serial, what: "show", api: Number(api), geo, battery: b, rotation: r, acceleration: a, dark: d, font: f, keyboard: k, locale: { persist: props[0] || null, product: props[1] || null }, gsmData: g, call: c };
 }
 
-// what: geo <lon> <lat> [alt] | battery <0-100> [ac|unplugged] | rotate <0-3> | sensor acceleration x:y:z | dark on|off | font <scale>
+// what: geo <lon> <lat> [alt] | battery <0-100> [ac|unplugged] | rotate <0-3> | sensor acceleration x:y:z | dark on|off | font <scale> | keyboard on|off
 //       locale <pkg> <tags> | gsm data <state> | gsm signal <0-31> | sms <from> <text> | call <number> [accept|cancel] | show
 export async function envSet(serial: string, what: string, args: string[], opt: { hold?: number } = {}): Promise<Record<string, unknown>> {
   assertSerial(serial);
@@ -129,6 +131,15 @@ export async function envSet(serial: string, what: string, args: string[], opt: 
       const f = await font(serial);
       must(Math.abs(f - scale) < 1e-6, `${serial}: font_scale reads ${f}, wanted ${scale}`);
       return { serial, what, font: f };
+    }
+    case "keyboard": {
+      if (args[0] !== "on" && args[0] !== "off") throw bad(`keyboard must be on|off, got '${args[0] ?? ""}'`);
+      const had = await keyboard(serial);
+      must(had !== "none" || args[0] === "off", `${serial}: this image has no on-screen keyboard (of the google_atd images only API 36 does): crewdroid up --api 36`);
+      if (had !== "none") await sh(serial, `settings put secure show_ime_with_hard_keyboard ${args[0] === "on" ? 1 : 0}`);
+      const k = await keyboard(serial);
+      must(k === args[0] || k === "none", `${serial}: keyboard reads '${k}', wanted '${args[0]}'`);
+      return { serial, what, keyboard: k };
     }
     case "locale": {
       const [pkg, tags] = args;
@@ -190,7 +201,7 @@ export async function envSet(serial: string, what: string, args: string[], opt: 
 }
 
 export const mcpTools: Tool[] = [{
-  name: "env", description: "Change or read a crewdroid emulator's environment: geo <lon> <lat> [alt], battery <0-100> [ac|unplugged], rotate <0-3>, sensor acceleration x:y:z, dark on|off, font <scale>, locale <pkg> <tags> (API 33+), gsm data <home|roaming|searching|denied|off|on>, gsm signal <0-31>, sms <from> <text>, call <number> [accept|cancel], show. Every setter reads the state back and errors on mismatch.",
+  name: "env", description: "Change or read a crewdroid emulator's environment: geo <lon> <lat> [alt], battery <0-100> [ac|unplugged], rotate <0-3>, sensor acceleration x:y:z, dark on|off, font <scale>, keyboard on|off (on-screen keyboard takes its room when a field has focus, to see whether it covers the field; API 36 only, its keys are blank in screenshots), locale <pkg> <tags> (API 33+), gsm data <home|roaming|searching|denied|off|on>, gsm signal <0-31>, sms <from> <text>, call <number> [accept|cancel], show. Every setter reads the state back and errors on mismatch.",
   input: { serial: z.string().describe("emulator-<port>"), what: z.enum(ENV_WHAT), args: z.array(z.string()).default([]), holdSeconds: z.number().int().min(1).max(3600).optional().describe("gsm signal only: keep re-sending for this long") },
   run: (a) => envSet(a.serial, a.what, a.args, { hold: a.holdSeconds }),
 }];

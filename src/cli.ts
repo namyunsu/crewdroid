@@ -101,16 +101,16 @@ async function main() {
     return;
   }
   if (cmd === "up") {
-    const { up, upDefaults } = await import("./up.ts");
+    const { up, upDefaults, upUserAvd } = await import("./up.ts");
     const screens = values.screen?.flatMap((x) => x.split(","));
     const api = values.api === undefined ? undefined : Number(values.api);
     if (api !== undefined && !Number.isInteger(api)) throw new Error(`--api must be a number like 31|34|36, got '${values.api}'`);
     const num = (k: "cores" | "ram") => (values[k] === undefined ? undefined : Number(values[k]));
     const d = upDefaults({ count: values.count === undefined ? undefined : Number(values.count), profiles: (values.profiles ?? values.profile)?.split(","), api, screens, profilesFile: values["profiles-file"] });
     const idle = idleMinutes(values["idle-minutes"]);
-    const r = await up(d.count, Number(values["base-port"]), d.names, values.window, { screens, profilesFile: values["profiles-file"], api: d.api, cores: num("cores"), ramMB: num("ram"), load: values.load, wifi: values.wifi, allowNoHelper: values["allow-no-helper"] });
+    const r = values.avd ? await upUserAvd(values.avd, Number(values["base-port"]), values.window) : await up(d.count, Number(values["base-port"]), d.names, values.window, { screens, profilesFile: values["profiles-file"], api: d.api, cores: num("cores"), ramMB: num("ram"), load: values.load, wifi: values.wifi, allowNoHelper: values["allow-no-helper"] });
     await startReaper(r.devices.map((x) => x.port), idle);
-    console.log(values.json ? JSON.stringify(r, null, 2) : r.devices.map((d) => `${d.serial} ${d.profile} API ${d.api} ${d.width}x${d.height}@${d.density} ${d.cores} cores ${d.ramMB} MB${d.load ? ` load ${d.load.level} MemAvailable ${d.load.guest.memAvailablePct}%` : ""}`).join("\n"));
+    console.log(values.json ? JSON.stringify(r, null, 2) : values.avd ? r.devices.map((d: any) => `${d.serial} ${d.avd} API ${d.api} ${d.wmSize.replace("Physical size: ", "")}`).join("\n") : r.devices.map((d: any) => `${d.serial} ${d.profile} API ${d.api} ${d.width}x${d.height}@${d.density} ${d.cores} cores ${d.ramMB} MB${d.load ? ` load ${d.load.level} MemAvailable ${d.load.guest.memAvailablePct}%` : ""}`).join("\n"));
     return;
   }
   if (cmd === "devices") {
