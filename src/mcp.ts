@@ -1,4 +1,5 @@
 import { readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -13,6 +14,7 @@ import { loadProfiles } from "./profiles.ts";
 import { runScenario } from "./scenario.ts";
 import { flagScenario } from "./scenario-actions.ts";
 import { busy, idleMinutes, startReaper } from "./reaper.ts";
+import { shot, shotContent } from "./shot.ts";
 import { trayAction } from "./tray.ts";
 import { down, up, upDefaults, upUserAvd } from "./up.ts";
 
@@ -127,7 +129,10 @@ export async function serve() {
         const r = t.long
           ? await Promise.race([work, new Promise((_, no) => { timer = setTimeout(() => no(new Error(`${t.name} timed out after ${a.timeoutSec}s (emulators may still run; call down)`)), a.timeoutSec * 1000); })])
           : await work;
-        return t.content ? { content: t.content(r), isError: false } : text(typeof r === "string" ? r : JSON.stringify(r ?? null, null, 2));
+        const out = t.content ? { content: t.content(r), isError: false } : text(typeof r === "string" ? r : JSON.stringify(r ?? null, null, 2));
+        // the action is done: a failed screenshot is reported beside its result, not as a failed action (a retry would tap twice)
+        if (a.shot) return { ...out, content: [...out.content, ...(await shot(a.serial, join(tmpdir(), `crewdroid-${a.serial}-after.png`)).then(shotContent, (e): ContentItem[] => [{ type: "text", text: `shot failed: ${e.message}` }]))] };
+        return out;
       } catch (e) {
         return text(`error: ${e instanceof Error ? e.message : String(e)}`, true);
       } finally {

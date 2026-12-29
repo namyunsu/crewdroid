@@ -1,14 +1,10 @@
-import { execFile } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { promisify } from "node:util";
 import { z } from "zod";
 import { assertSerial } from "./adb.ts";
-import type { Tool } from "./mcp.ts";
-import { unblack } from "./screen.ts";
-import { adbPath } from "./sdk.ts";
-
-const run = promisify(execFile);
+import type { ContentItem, Tool } from "./mcp.ts";
+import { relaunchBlackApis } from "./profiles.ts";
+import { capture, isBlackPng, unblack } from "./screen.ts";
 
 // PNG signature + IHDR width/height (big-endian at 16/20)
 export function pngSize(b: Buffer): { width: number; height: number } {
@@ -21,20 +17,27 @@ export const stamp = (d = new Date()) => `${d.getFullYear()}${p2(d.getMonth() + 
 
 export async function shot(serial: string, file?: string) {
   assertSerial(serial);
-  const blackRelaunch = await unblack(serial); // ADR 0005: API 31 black-after-relaunch is recovered first, not captured
-  const { stdout } = await run(adbPath(), ["-s", serial, "exec-out", "screencap", "-p"], { encoding: "buffer", maxBuffer: 2 ** 28, timeout: 60000, windowsHide: true });
-  const size = pngSize(stdout);
-  const path = resolve(file ?? `crewdroid-${serial}-${stamp()}.png`);
-  writeFileSync(path, stdout);
-  return { serial, path, ...size, bytes: stdout.length, blackRelaunch };
+  let { png, api, via } = await capture(serial);
+  const size = pngSize(png);
+  // ADR 0005: API 31 black-after-relaunch is recovered, not handed out (api unknown = screencap path: unblack looks it up)
+  let blackRelaunch: Awaited<ReturnType<typeof unblack>> = { black: false, recovered: false, tries: 0 };
+  if ((api === undefined || relaunchBlackApis().includes(api)) && isBlackPng(png)) {
+    blackRelaunch = await unblack(serial);
+    if (blackRelaunch.black) ({ png, via } = await capture(serial));
+  }
+  const path = resolve(file ?? `crewdroid-${serial}-${stamp()}-${String(Date.now() % 1000).padStart(3, "0")}.png`);
+  writeFileSync(path, png);
+  return { serial, path, ...size, bytes: png.length, via, blackRelaunch };
 }
 
+export const shotContent = (r: Awaited<ReturnType<typeof shot>>): ContentItem[] => [
+  { type: "image", mimeType: "image/png", data: readFileSync(r.path).toString("base64") },
+  { type: "text", text: `${r.path} ${r.width}x${r.height}${r.blackRelaunch.black ? ` blackRelaunch=${r.blackRelaunch.recovered ? "recovered" : "NOT recovered"}` : ""}` },
+];
+
 export const mcpTools: Tool[] = [{
-  name: "shot", description: "Use to SEE the screen (pixels: layout, colours, clipping). Returns an image item (PNG, also saved to file or ./crewdroid-<serial>-<time>.png) and a text line with path and size. To find a button or text to tap, use screen instead. On API 31 a fully black screen after an app relaunch (emulator bug, ADR 0005) is recovered first.",
+  name: "shot", description: "Use to SEE the screen (pixels: layout, colours, clipping), taken once it stopped moving; right after an action, shot:true on tap/type/swipe/key/launch saves this call. Returns an image item (PNG, also saved to file or ./crewdroid-<serial>-<time>.png) and a text line with path and size. To find a button or text to tap, use screen instead. On API 31 a fully black screen after an app relaunch (emulator bug, ADR 0005) is recovered first.",
   input: { serial: z.string().describe("emulator-<port>"), file: z.string().optional().describe("host path for the PNG") },
   run: (a) => shot(a.serial, a.file),
-  content: (r: Awaited<ReturnType<typeof shot>>) => [
-    { type: "image", mimeType: "image/png", data: readFileSync(r.path).toString("base64") },
-    { type: "text", text: `${r.path} ${r.width}x${r.height}${r.blackRelaunch.black ? ` blackRelaunch=${r.blackRelaunch.recovered ? "recovered" : "NOT recovered"}` : ""}` },
-  ],
+  content: shotContent,
 }];

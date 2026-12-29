@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { adb, assertSerial } from "./adb.ts";
 import { apk } from "./apk.ts";
 import { parseStart } from "./perf.ts";
 import { parseExitInfo, triage } from "./triage.ts";
 import type { Tool } from "./mcp.ts";
+import { relaunchBlackApis } from "./profiles.ts";
 
 const sh = (serial: string, cmd: string, ms = 30000) => adb(serial, ["shell", cmd], ms);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -11,6 +13,10 @@ const pkgOf = (p: string) => { if (!/^[\w.]+$/.test(p)) throw new Error(`bad pac
 const text = (e: any) => `${e.stdout ?? ""}\n${e.stderr ?? ""}\n${e.message ?? ""}`.trim();
 
 // ---- install ----
+// Capacitor / Cordova page inside an APK (file names in a zip are plain text). Such an app swaps at the default 896 MB: a real one
+// started in 2.7 s instead of 0.4 s and its page came up after 5 s instead of 1.5 s (docs/measurements/capture.md).
+export const isWebViewApk = (apk: Buffer) => apk.includes("assets/public/index.html") || apk.includes("assets/www/index.html");
+
 // `all` = every running crew device. NOTE: devices() lives in mcp.ts (which loads this file), so import it on use.
 export async function install(target: string, file: string, grant = false) {
   const serials = target === "all" ? (await (await import("./mcp.ts")).devices()).map((d) => d.serial) : [assertSerial(target)];
@@ -26,7 +32,13 @@ export async function install(target: string, file: string, grant = false) {
       return { serial, package: pkg, ok: false, result: t.match(/INSTALL_\w+/)?.[0] ?? t.split(/\r?\n/).filter(Boolean).at(-1) ?? "failed", detail: t.split(/\r?\n/).filter(Boolean).slice(-3).join(" | ").slice(0, 400) };
     }
   }));
-  return { file, grant, results, ok: results.every((r) => r.ok) };
+  const ok = results.every((r) => r.ok);
+  let hint: string | undefined;
+  if (ok && isWebViewApk(readFileSync(file))) {
+    const kb = Math.min(...await Promise.all(serials.map(async (s) => Number((await sh(s, "grep MemTotal /proc/meminfo")).match(/\d+/)?.[0]))));
+    if (kb < 1.5 * 2 ** 20) hint = "WebView app (Capacitor/Cordova) on a low-RAM device: it starts about 5x slower and screenshots can catch a page that is still loading; run `down`, then `up --ram 2048` (MCP ram: 2048)";
+  }
+  return { file, grant, results, ok, ...(hint ? { hint } : {}) };
 }
 
 // ---- launch ----
@@ -38,7 +50,7 @@ export async function launch(serial: string, pkg: string, o: { activity?: string
   for (const x of [...(o.activity ? [o.activity] : []), ...extras]) if (!ARG_RE.test(x)) throw new Error(`bad --activity/extra '${x}' (allowed: A-Z a-z 0-9 . _ $ / : = -)`);
   const comp = o.activity ? `${pkg}/${o.activity}` : (await sh(serial, `cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER ${pkg}`)).split(/\r?\n/).at(-1)!.trim();
   if (!comp.includes("/")) throw new Error(`no launcher activity for ${pkg} on ${serial} (installed?): ${comp}`);
-  if (o.restart) { await sh(serial, `am force-stop ${pkg}`); await sleep(2000); } // never `am start -S` (ADR 0005)
+  if (o.restart) { await sh(serial, `am force-stop ${pkg}`); if (relaunchBlackApis().includes(Number(await sh(serial, "getprop ro.build.version.sdk")))) await sleep(2000); } // never `am start -S`; the pause is for API 31's black relaunch (ADR 0005)
   const out = await adb(serial, ["shell", "am", "start", "-W", "-n", comp, ...extras], 120000);
   const start = parseStart(out);
   if (start.status !== "ok") throw new Error(`am start ${comp} failed: ${out.slice(0, 300)}`);
@@ -134,7 +146,7 @@ export const mcpTools: Tool[] = [
   },
   {
     name: "launch", description: "Use to open the app after install, or restart it (restart:true) after a change. am start -W, then checks the process 2 s later. Returns component, totalTime ms and crashed; crashed:true comes with crash {exception, topFrame} (then call logs or triage).",
-    input: { serial: z.string().describe("emulator-<port>"), pkg: z.string(), activity: z.string().optional().describe("e.g. .MainActivity; default = launcher activity"), restart: z.boolean().default(false), extras: z.array(z.string()).default([]).describe('am start extras, e.g. ["--es","check","crash"]') },
+    input: { serial: z.string().describe("emulator-<port>"), pkg: z.string(), activity: z.string().optional().describe("e.g. .MainActivity; default = launcher activity"), restart: z.boolean().default(false), extras: z.array(z.string()).default([]).describe('am start extras, e.g. ["--es","check","crash"]'), shot: z.boolean().default(false).describe("true = also return a screenshot (image) of the screen after it") },
     run: (a) => launch(a.serial, a.pkg, { activity: a.activity, restart: a.restart, extras: a.extras }),
   },
   {

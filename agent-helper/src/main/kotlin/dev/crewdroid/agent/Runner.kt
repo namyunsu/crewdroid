@@ -3,6 +3,8 @@ package dev.crewdroid.agent
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Instrumentation
 import android.app.UiAutomation
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Point
 import android.graphics.Rect
 import android.graphics.RectF
@@ -18,6 +20,7 @@ import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -66,10 +69,10 @@ class Runner : Instrumentation() {
     // After a failed connect this process can stay unable to connect ("Already connected", seen when Maestro's driver went
     // away mid-attempt, T66) or even keep a stale registration that blocks the other tools, so it answers 503 and exits;
     // the host's fallback path starts a fresh helper (src/helper.ts orFallback).
-    private fun ua(): UiAutomation {
+    private fun ua(tries: Int = 10): UiAutomation {
         conn?.let { return it }
         var last: RuntimeException? = null
-        repeat(10) { // a `uiautomator dump` holds it for ~1-2 s; Maestro for its whole flow
+        repeat(tries) { // a `uiautomator dump` holds it for ~1-2 s; Maestro for its whole flow
             try {
                 val u = getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
                 // same view set as `uiautomator dump` (not-important views included) plus resource ids
@@ -112,15 +115,16 @@ class Runner : Instrumentation() {
         val body = ByteArray(len)
         var n = 0
         while (n < len) { val r = inp.read(body, n, len - n); if (r < 0) break; n += r }
-        val (code, json) = try {
+        val (code, out) = try {
             // a host port forward can outlive its emulator and get reused for another one: refuse requests meant for another device
             if (headers["x-serial"] != serial) 421 to JSONObject().put("error", "this helper serves $serial, not ${headers["x-serial"]}")
             else route("$method $path", if (len > 0) JSONObject(String(body, Charsets.UTF_8)) else JSONObject(), query)
         } catch (e: Busy) { exitNow = true; 503 to JSONObject().put("error", e.message) }
         catch (e: Exception) { 500 to JSONObject().put("error", e.toString()) }
-        val b = json.toString().toByteArray(Charsets.UTF_8)
+        val b = out as? ByteArray ?: out.toString().toByteArray(Charsets.UTF_8)
+        val type = if (out is ByteArray) "image/png" else "application/json; charset=utf-8"
         s.getOutputStream().apply {
-            write("HTTP/1.1 $code X\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ${b.size}\r\nConnection: close\r\n\r\n".toByteArray())
+            write("HTTP/1.1 $code X\r\nContent-Type: $type\r\nX-Api: ${android.os.Build.VERSION.SDK_INT}\r\nContent-Length: ${b.size}\r\nConnection: close\r\n\r\n".toByteArray())
             write(b)
             flush()
         }
@@ -133,11 +137,12 @@ class Runner : Instrumentation() {
     }
 
     // settle:true on an action = answer with the screen after it (settled()), so the host needs no further request
-    private fun route(r: String, a: JSONObject, q: Map<String, String>): Pair<Int, JSONObject> = when (r) {
+    private fun route(r: String, a: JSONObject, q: Map<String, String>): Pair<Int, Any> = when (r) {
         "GET /health" -> 200 to JSONObject().put("ok", true).put("serial", serial).put("api", android.os.Build.VERSION.SDK_INT)
             .put("version", context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode)
         // layout=1 (crewdroid layout, T67): every node, also not visible to the user (hidden:true) and per-character text boxes (chars)
         "GET /tree" -> 200 to tree(q["idle"]?.toLongOrNull() ?: 100, q["layout"] == "1")
+        "GET /shot" -> 200 to shot()
         "GET /size" -> 200 to size(JSONObject())
         "POST /tap" -> { tap(a.getDouble("x").toFloat(), a.getDouble("y").toFloat()); 200 to after(a, ok()) }
         "POST /swipe" -> { swipe(a.getDouble("x1").toFloat(), a.getDouble("y1").toFloat(), a.getDouble("x2").toFloat(), a.getDouble("y2").toFloat(), a.optLong("ms", 300)); 200 to after(a, ok()) }
@@ -184,6 +189,40 @@ class Runner : Instrumentation() {
             if (t.getJSONArray("nodes").length() > 0) { if (s == last) return t; if (first == 0L) first = now; last = s }
             if ((first > 0 && now - first >= 1000) || now - t0 >= 3000) return t
             SystemClock.sleep(50)
+        }
+    }
+
+    // One colour all over (every 16th row looked at), e.g. a WebView app before its page is drawn. Not black: that is the ATD home screen.
+    private fun blank(b: Bitmap): Boolean {
+        val first = b.getPixel(0, 0)
+        val row = IntArray(b.width)
+        return first != Color.BLACK && (0 until b.height step 16).all { y -> b.getPixels(row, 0, b.width, 0, y, b.width, 1); row.all { it == first } }
+    }
+
+    // PNG of the screen once three captures in a row are the same picture (an app start or page animation has ended), 1.2 s at
+    // most (an endless animation returns its latest frame), 5 s while it is blank(). The PNG is made between the 2nd and 3rd, so that pause costs nothing.
+    private fun shot(): ByteArray {
+        val u = ua(2) // held for a whole Maestro flow: give up at once, the host has `screencap`
+        fun take() = u.takeScreenshot() ?: throw IllegalStateException("takeScreenshot returned nothing")
+        fun png(b: Bitmap) = ByteArrayOutputStream(1 shl 20).also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val t0 = SystemClock.uptimeMillis()
+        var until = t0 + 1200
+        var b = take()
+        var out: ByteArray? = null // b encoded, once a second capture equalled it
+        while (true) {
+            val next = take()
+            val same = next.sameAs(b)
+            if (same && blank(next) && SystemClock.uptimeMillis() < t0 + 5000) { // an app that is still loading: wait for its content
+                b.recycle(); b = next; out = null
+                SystemClock.sleep(500) // captures cost the loading app CPU
+                until = SystemClock.uptimeMillis() + 800
+                continue
+            }
+            if (same && out != null) return out
+            b.recycle()
+            b = next
+            out = if (same) png(b) else null
+            if (SystemClock.uptimeMillis() >= until) return out ?: png(b)
         }
     }
 

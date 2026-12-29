@@ -7,7 +7,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { z } from "zod";
 import { imageAbi } from "./platform.ts";
-import { defaultSdk } from "./sdk.ts";
+import { defaultSdk, findSdk } from "./sdk.ts";
 import { buildHelper, helperFresh } from "./helper.ts";
 import { compatWarning } from "./compat.ts";
 import type { Tool } from "./mcp.ts";
@@ -157,7 +157,7 @@ export interface SetupOpts { sdk?: string; images?: string[]; only?: StepName[];
 
 export async function setup(o: SetupOpts = {}) {
   const envSdk = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME;
-  const sdk = o.sdk ?? envSdk ?? defaultSdk();
+  const sdk = o.sdk ?? findSdk() ?? defaultSdk();
   const only = o.only ?? [...STEPS];
   for (const s of only) if (!STEPS.includes(s)) throw new Error(`unknown step "${s}" (steps: ${STEPS.join(", ")})`);
   const images = o.images ?? ["34"];

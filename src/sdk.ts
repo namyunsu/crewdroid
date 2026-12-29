@@ -5,8 +5,14 @@ import { join } from "node:path";
 // Where `crewdroid setup` installs when no env var says otherwise; sdkRoot() falls back to it only once it exists.
 export const defaultSdk = () => join(homedir(), ".crewdroid", "android-sdk");
 
+// Where Android Studio puts the SDK. Its installer sets no env var, so `crewdroid` called from another project found no SDK.
+export const studioSdk = (platform: string = process.platform, home = homedir(), local = process.env.LOCALAPPDATA) =>
+  platform === "win32" ? join(local || join(home, "AppData", "Local"), "Android", "Sdk") : platform === "darwin" ? join(home, "Library", "Android", "sdk") : join(home, "Android", "Sdk");
+
+export const findSdk = () => process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || [defaultSdk(), studioSdk()].find((d) => existsSync(d));
+
 export function sdkRoot(): string {
-  const root = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || (existsSync(defaultSdk()) ? defaultSdk() : "");
+  const root = findSdk();
   if (!root) throw new Error("Android SDK not found: set ANDROID_SDK_ROOT or ANDROID_HOME to your SDK directory, or run `crewdroid setup`");
   if (!existsSync(root)) throw new Error(`Android SDK not found: ${root} (from ANDROID_SDK_ROOT / ANDROID_HOME)`);
   return root;

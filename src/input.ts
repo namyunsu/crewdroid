@@ -224,7 +224,7 @@ export const actionLine = (cmd: string, r: any): string =>
 const asText = (cmd: string, a: any) => (r: any) => (a.format === "json" ? r : [actionLine(cmd, r), ...(r.screen ? [r.screen] : [])].join("\n"));
 
 const serial = z.string().describe("emulator-<port>");
-const after = { screen: z.boolean().default(true).describe("false = do not return the new screen"), format: z.enum(["text", "json"]).default("text") };
+const after = { screen: z.boolean().default(true).describe("false = do not return the new screen"), shot: z.boolean().default(false).describe("true = also return a screenshot (image) of the screen after it"), format: z.enum(["text", "json"]).default("text") };
 export const mcpTools: Tool[] = [
   {
     name: "tap", description: "Use to press a button or field: by text/content-desc (text), resource-id (id), a point x,y, or index alone = the [n] line of the last screen outline (no new tree read while that window still has focus). Element match = exact first, then case-insensitive contains. 0 or several matches (text/id without index) fail and list the candidates; retry with index (0-based among the matches) or id. Returns the tapped point and the new screen outline once it settled (screen:false to skip), so no separate screen call is needed.",

@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `--shot` on `tap`, `type`, `swipe`, `key` and `launch` (MCP `shot: true`): a screenshot right after the action in the same call.
+- The SDK in Android Studio's default folder is found without `ANDROID_HOME`, so `crewdroid` works from any project folder.
+- `install` prints a hint when a Capacitor/Cordova app goes onto a device with little RAM (`up --ram 2048`).
+
+### Fixed
+- `up` fails within 15 s, instead of waiting 9 minutes, when the emulator quits while starting.
+
+### Changed
+- `shot` is taken by the on-device helper and waits until the screen stopped moving (1.2 s at most, 5 s while it is one blank colour): 354 -> 175 ms, and a shot right after a launch shows the finished screen (`docs/measurements/capture.md`). `adb screencap` stays the fallback. The default file name has milliseconds, so two shots in a second no longer overwrite each other.
+- `launch --restart` waits 2 s between stop and start only on API 31, `down` returns as soon as the emulators are gone (6.0 -> 2.1 s), `screen` does its black-screen check beside the read (165 -> 130 ms).
+
 ## [0.2.8] - 2026-12-19
 
 ### Added

@@ -11,8 +11,7 @@ import { call, startHelper } from "./helper.ts";
 import type { Tool } from "./mcp.ts";
 import { loadProfiles } from "./profiles.ts";
 import { runAction } from "./scenario-actions.ts";
-import { unblack, type Size, type UiNode } from "./screen.ts";
-import { adbPath } from "./sdk.ts";
+import { capture, unblack, type Size, type UiNode } from "./screen.ts";
 import { stamp } from "./shot.ts";
 
 const run = promisify(execFile);
@@ -202,10 +201,10 @@ export async function layout(serial: string, pkg: string, o: LayoutOptions = {})
         }
         let png: string | undefined;
         if (findings.length) {
-          const { stdout } = await run(adbPath(), ["-s", serial, "exec-out", "screencap", "-p"], { encoding: "buffer", maxBuffer: 2 ** 28, timeout: 60000, windowsHide: true });
+          const { png: shot } = await capture(serial);
           mkdirSync(dir, { recursive: true });
           png = join(dir, `${p.name}-font${font.toFixed(1)}.png`);
-          writeFileSync(png, drawBoxes(stdout, findings.filter((f) => f.kind !== "crash").map((f) => f.bounds)));
+          writeFileSync(png, drawBoxes(shot, findings.filter((f) => f.kind !== "crash").map((f) => f.bounds)));
         }
         combos.push({ profile: p.name, font, ok: !findings.length, seconds: Math.round((Date.now() - c0) / 100) / 10, findings, ...(png ? { png } : {}) });
         console.error(`${p.name} font ${font.toFixed(1)}: ${findings.length ? `${findings.length} finding(s)` : "ok"}`);

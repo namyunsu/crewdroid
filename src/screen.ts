@@ -71,6 +71,15 @@ async function blackScreen(serial: string): Promise<boolean> {
   }
 }
 
+// The screen as a PNG: from the on-device helper (settled: two captures in a row alike), `screencap` when it is not reachable or
+// cannot capture. NOTE: during a Maestro flow the helper answers 503 and this is the screencap path, as before.
+export async function capture(serial: string): Promise<{ png: Buffer; api?: number; via: "helper" | "fallback" }> {
+  return orFallback<{ png: Buffer; api?: number }>(serial, () => call(serial, "GET", "/shot").catch((e) => { console.error(`helper capture failed on ${serial} (${e.message}); using screencap`); return undefined; }), async () => {
+    const { stdout } = await run(adbPath(), ["-s", assertSerial(serial), "exec-out", "screencap", "-p"], { encoding: "buffer", maxBuffer: 2 ** 28, timeout: 60000, windowsHide: true });
+    return { png: stdout };
+  });
+}
+
 export const focusOf =(win: string) => win.match(/mCurrentFocus=Window\{\S+ \S+ ([^}]+)\}/)?.[1] ?? (win.match(/mCurrentFocus=(\S+)/)?.[1] ?? "");
 
 // ADR 0005: on Android 12 (API 31) an app killed and started again at once (`am start -S`, Maestro/mobile-mcp relaunch, a
@@ -135,13 +144,13 @@ export async function look(serial: string): Promise<Look> {
 
 export async function screen(serial: string, png?: string) {
   assertSerial(serial);
-  const blackRelaunch = await unblack(serial);
-  const { win, ...l } = await look(serial);
+  // side by side: the black check is one getprop on every API but 31; only a recovered screen has to be read again
+  const [blackRelaunch, first] = await Promise.all([unblack(serial), look(serial)]);
+  const { win, ...l } = blackRelaunch.black ? await look(serial) : first;
   let pngOut: string | undefined;
   if (png) {
-    await adb(serial, ["shell", "screencap -p /data/local/tmp/crewdroid-screen.png"]);
-    await adb(serial, ["pull", "/data/local/tmp/crewdroid-screen.png", resolve(png)], 60000);
     pngOut = resolve(png);
+    writeFileSync(pngOut, (await capture(serial)).png);
   }
   remember(serial, win, compact(l).items);
   return {

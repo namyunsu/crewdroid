@@ -24,7 +24,7 @@ const { positionals, values } = parseArgs({
     sdk: { type: "string" }, images: { type: "string" }, only: { type: "string" }, "dry-run": { type: "boolean", default: false }, yes: { type: "boolean", default: false },
     grant: { type: "boolean", default: false }, restart: { type: "boolean", default: false }, since: { type: "string" }, level: { type: "string" }, seconds: { type: "string" },
     text: { type: "string" }, id: { type: "string" }, index: { type: "string" }, into: { type: "string" }, times: { type: "string" },
-    bounds: { type: "boolean", default: false }, all: { type: "boolean", default: false }, "no-screen": { type: "boolean", default: false },
+    bounds: { type: "boolean", default: false }, all: { type: "boolean", default: false }, "no-screen": { type: "boolean", default: false }, shot: { type: "boolean", default: false },
     flow: { type: "string", multiple: true }, fonts: { type: "string" },
     apk: { type: "string" }, server: { type: "string" }, "setup-flow": { type: "string" }, "no-network": { type: "boolean", default: false }, "print-scenario": { type: "boolean", default: false },
     to: { type: "string" }, during: { type: "string" },
@@ -35,7 +35,7 @@ const COMMANDS = "up, devices, down, slim, measure, judge, proxy, prepare, ident
 
 async function main() {
   const [cmd] = positionals;
-  if (values.help || cmd === "help") return console.log(`usage: crewdroid <command> [options]\ncommands: ${COMMANDS}\nexample: crewdroid up (one device) | crewdroid up --count 3 | crewdroid up --api 31 | crewdroid up --cores 4 --ram 2048 | crewdroid up --load mid | crewdroid up --count 3 --wifi (each device can get Wi-Fi, +9.4 % idle RAM; default one at a time)`);
+  if (values.help || cmd === "help") return console.log(`usage: crewdroid <command> [options]\nscreenshot of an app: up -> install <serial> app.apk -> launch <serial> <pkg> --shot -> shot <serial> [file.png] -> down\ncommands: ${COMMANDS}\nexample: crewdroid up (one device) | crewdroid up --count 3 | crewdroid up --api 31 | crewdroid up --cores 4 --ram 2048 | crewdroid up --load mid | crewdroid up --count 3 --wifi (each device can get Wi-Fi, +9.4 % idle RAM; default one at a time)`);
   if (values.version || cmd === "version") {
     const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
     return console.log(values.json ? JSON.stringify({ version }) : version);
@@ -264,6 +264,7 @@ async function main() {
     if (!target || !file) throw new Error("usage: install <serial|all> <apk> [--grant]");
     const r = await install(target, file, values.grant);
     console.log(values.json ? JSON.stringify(r, null, 2) : r.results.map((x) => `${x.serial} ${x.package ?? "?"} ${x.result}`).join("\n"));
+    if (r.hint && !values.json) console.error(`HINT ${r.hint}`);
     if (!r.ok) process.exitCode = 1;
     return;
   }
@@ -342,7 +343,14 @@ async function main() {
   throw new Error(`unknown command: ${cmd ?? "(none)"}  (available: ${COMMANDS})`);
 }
 
-main().catch((e) => {
+// --shot on an action = a screenshot after it, in the same process (saves a second command); its path is the last line
+async function shotAfter() {
+  if (!values.shot || !["tap", "type", "swipe", "key", "launch"].includes(positionals[0])) return;
+  const r = await (await import("./shot.ts")).shot(positionals[1]);
+  (values.json ? console.error : console.log)(`shot: ${r.path}`); // stdout stays one JSON document
+}
+
+main().then(shotAfter).catch((e) => {
   const msg = e instanceof Error ? e.message : String(e);
   console.error(values.json || envArgs?.includes("--json") ? JSON.stringify({ ok: false, error: msg }) : `error: ${msg}`);
   process.exit(1);

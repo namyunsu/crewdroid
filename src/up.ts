@@ -44,8 +44,13 @@ export function claimEmulators() {
 }
 
 async function waitAdb(serial: string, t0: number, timeoutMs = 540000) {
-  while (Date.now() - t0 < timeoutMs) {
+  for (let look = 15000; Date.now() - t0 < timeoutMs;) {
     if ((await adb(serial, ["get-state"], 5000, false).catch(() => "")) === "device") return;
+    // an emulator that quit while starting (seen once, 2026-12-29, log ends at the GPU lines) was waited for the whole 9 min
+    if (Date.now() - t0 > look) {
+      look += 15000;
+      if (!(await listProcesses(`-port ${serial.slice(9)}([ "]|$)`)).length) throw new Error(`${serial}: the emulator quit while starting; run up again (log: ${tmpdir()}, crewdroid-*-${serial.slice(9)}.log)`);
+    }
     await sleep(500);
   }
 }
@@ -127,6 +132,8 @@ export async function up(count: number, basePort = 5580, names?: string[], windo
       mark("bootCompleted");
       // NOTE: ATD's /system/build.prop sets debug.hwui.drawing_enabled=0, so apps never post a frame (screencap black,
       // window stuck on the boot logo). Not persist.*: set on every boot; apps started after this draw (ADR 0003).
+      // NOTE: keep the system window animations on: off (or 0.1) a launch in the first 30 s stayed half drawn on screen in 7 of 190,
+      // on: 2 of 133 (docs/measurements/capture.md).
       await adb(serial, ["shell", "setprop", "debug.hwui.drawing_enabled", "1"]);
       mark("hwui");
       // NOTE: prepare() saves the snapshot with adbd already root, so clones come up as root and the old fixed
@@ -264,7 +271,7 @@ export async function down(opts: { only?: string } = {}): Promise<{ killed: numb
   const procs = await list();
   const ports = [...new Set([...procs.map((p) => Number(p.cmd.match(/-port\s+(\d+)/)?.[1])).filter((p) => p > 0)])];
   for (const p of ports) await adb(`emulator-${p}`, ["emu", "kill"], 10000).catch(() => {});
-  if (ports.length) await sleep(5000);
+  for (const t0 = Date.now(); ports.length && Date.now() - t0 < 5000 && procs.some((p) => alive(p.pid));) await sleep(100);
   await killTree((await list()).map((p) => p.pid));
   writeFileSync(USER_AVDS(), JSON.stringify(userAvds().filter((u) => !mine.some((m) => m.name === u.name))));
   if (!opts.only) await proxyStop({ clearDevices: false }); // T69: a `proxy start` worker would outlive its devices

@@ -8,7 +8,7 @@
 | 부분 | 내용 |
 |---|---|
 | 기기 쪽 `Runner.kt` | `Instrumentation` 하나. `am instrument -w --no-hidden-api-checks -e port 6790 -e serial <serial> dev.crewdroid.agent/.Runner` 를 기기 셸에서 `setsid nohup ... &` 로 띄워 CLI 프로세스가 끝나도 남는다. UI·액티비티 없음. 의존성 없음(HTTP 는 `ServerSocket`, JSON 은 기본 `org.json`), R8 로 줄여 APK 약 43 KB |
-| 경로 | `GET /health` (serial, api, versionCode) · `GET /tree` (활성 창 트리) · `GET /size` (현재 회전의 화면 크기, `wm size` 반영) · `POST /tap {x,y}` · `POST /swipe {x1,y1,x2,y2,ms}` · `POST /key {code}` · `POST /text {text}` |
+| 경로 | `GET /health` (serial, api, versionCode) · `GET /tree` (활성 창 트리) · `GET /shot` (화면이 멈춘 뒤의 PNG, `docs/measurements/capture.md`) · `GET /size` (현재 회전의 화면 크기, `wm size` 반영) · `POST /tap {x,y}` · `POST /swipe {x1,y1,x2,y2,ms}` · `POST /key {code}` · `POST /text {text}` |
 | 트리 | `rootInActiveWindow` 를 돈다. 사용자에게 보이는 노드만, 텍스트·desc·id 가 없고 클릭·편집·스크롤도 안 되는 레이아웃 노드는 빼되 자식은 원래 깊이를 지킨다. 노드 = `{cls(짧은 이름), text, desc, id, bounds, clickable, depth, editable?, scrollable?, checked?}`. `uiautomator dump` 와 같은 뷰 집합을 보도록 `FLAG_INCLUDE_NOT_IMPORTANT_VIEWS`·`FLAG_REPORT_VIEW_IDS` 를 켠다. 읽기 전 `waitForIdle(100 ms, 최대 1 s)` |
 | 입력 | 탭·스와이프·키 = `UiAutomation.injectInputEvent` (`input` 명령의 JVM 기동이 없다). 글자 = 입력 포커스가 있는 편집 노드에 `ACTION_SET_TEXT`(기존 글 + 새 글, 커서는 끝으로). 키 맵을 거치지 않아 한글·이모지도 그대로 들어간다 |
 | 호스트 쪽 `src/helper.ts` | `startHelper`: APK 를 `/data/local/tmp` 로 push, 이전 도우미 force-stop, 그다음 기기 안에서 분리된 셸 하나가 versionCode 가 `HELPER_VERSION` 과 다를 때만 `pm install -r` 하고 `am instrument` 를 띄운다. 호스트는 forward 만 잡고 바로 돌아온다(adb 호출 3번). `call`: 포트는 `%TEMP%/crewdroid-helper-<serial>.json` 과 메모리(MCP 서버)에 둔다. 시작 뒤 45 초 안의 명령은 대체 경로로 가지 않고 `/health` 가 답할 때까지 기다린다. `orFallback`: 도우미가 답하지 않으면 옛 경로를 쓰고 **그 뒤에** 도우미를 다시 띄운다 |

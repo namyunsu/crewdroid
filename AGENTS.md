@@ -25,7 +25,7 @@ After publishing: `npx crewdroid <cmd>`. Every command takes `--json` and exits 
 | `install` | `adb install -r [-g]` an APK on one emulator or `all` (`install <serial\|all> <apk> [--grant]`) | implemented |
 | `launch` | start an app, TotalTime, crash summary (`launch <serial> <pkg> [--activity .Main] [--restart] [-- <extras>]`) | implemented |
 | `logs` | one app's logcat lines: last 40 at level >= I, repeats folded, stack traces cut (`logs <serial> <pkg> [--since 60s] [--level I] [--seconds N] [--all]`) | implemented |
-| `shot` | screenshot PNG (`shot <serial> [file.png]`; MCP returns image content) | implemented |
+| `shot` | screenshot PNG once the screen stopped moving (`shot <serial> [file.png]`; MCP returns image content); `--shot` / `shot:true` on tap, type, swipe, key, launch = right after the action | implemented |
 | `tap` | tap a point, an element or line `[n]` of the last screen, then print the new screen (`tap <serial> <x> <y>` \| `[n]` \| `--text T` \| `--id ID` `[--index N]` `[--no-screen]`) | implemented |
 | `type` | type any text into the focused field via the on-device helper (`type <serial> <text> [--into <text\|id>]`; without the helper ASCII only) | implemented |
 | `swipe` | `swipe <serial> up\|down\|left\|right [--times N]` or `x1 y1 x2 y2 [ms]` | implemented |

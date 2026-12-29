@@ -9,10 +9,10 @@ import { findJava } from "./setup.ts";
 import { probeApk } from "./snapshot.ts";
 
 // On-device helper (T52, ADR 0007): agent-helper/ is an instrumentation APK that keeps a UiAutomation connection and answers
-// GET /tree, /size, /health and POST /tap, /swipe, /key, /text on the device's 127.0.0.1:DEVICE_PORT, reached through
+// GET /tree, /shot, /size, /health and POST /tap, /swipe, /key, /text on the device's 127.0.0.1:DEVICE_PORT, reached through
 // `adb forward tcp:<free host port>`. screen/tap/type/swipe/key use it when it answers and fall back to uiautomator/input.
 export const HELPER_PKG = "dev.crewdroid.agent";
-export const HELPER_VERSION = 5; // = versionCode in agent-helper/build.gradle.kts
+export const HELPER_VERSION = 6; // = versionCode in agent-helper/build.gradle.kts
 export const DEVICE_PORT = 6790;
 export const helperApk = () => join(import.meta.dirname, "..", "agent-helper/build/outputs/apk/release/crewdroid-agent-release.apk");
 const RETRY_AFTER_MS = 5 * 60000; // a failed start is not retried on every command
@@ -41,6 +41,7 @@ async function request(serial: string, port: number, method: string, path: strin
     method, body: body && JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
     headers: { "x-serial": serial, ...(body ? { "content-type": "application/json" } : {}) },
   });
+  if (r.headers.get("content-type") === "image/png") return { png: Buffer.from(await r.arrayBuffer()), api: Number(r.headers.get("x-api")) };
   const j: any = await r.json();
   if (!r.ok) throw new HelperError(r.status, j.error ?? `HTTP ${r.status}`);
   return j;

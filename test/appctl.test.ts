@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { install, launch, logLine, logs, parseLogs, parseSince, shorten } from "../src/appctl.ts";
+import { install, launch, logLine, logs, parseLogs, parseSince, shorten, isWebViewApk } from "../src/appctl.ts";
 
 test("parseLogs keeps time, pid, level, tag, message and skips buffer headers", () => {
   const r = parseLogs("--------- beginning of main\r\n10-25 17:04:53.180  4423  4431 I CrewProbe: UPLOAD ok id=7\r\n10-25 17:04:54.001  4423  4423 E AndroidRuntime: FATAL EXCEPTION: main\r\n");
@@ -39,4 +39,10 @@ test("shorten folds repeated lines and cuts stack traces to the top 8 app frames
   assert.equal(shorten([L("y".repeat(500)), L("y".repeat(500))], "dev.app").length, 1);
   // a trace with no app frame keeps its first 8
   assert.equal(shorten(frames.filter((f) => !f.message.includes("dev.app")), "dev.app").length, 9);
+});
+
+test("isWebViewApk: a Capacitor or Cordova page in the zip's file names", () => {
+  assert.equal(isWebViewApk(Buffer.from("PK..assets/public/index.html..")), true);
+  assert.equal(isWebViewApk(Buffer.from("PK..assets/www/index.html..")), true);
+  assert.equal(isWebViewApk(Buffer.from("PK..classes.dex..")), false);
 });

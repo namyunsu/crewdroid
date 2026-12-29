@@ -1,6 +1,6 @@
 ---
 name: android-vibe-loop
-description: Build an Android app and check it on a headless emulator in a loop - install, launch, see the screen, tap, type, read the logs. Use when asked to "run/test my Android app", "see the app screen", "the app does not start", "build and check on a phone", or to try a UI change on a device without Android Studio.
+description: Build an Android app and check it on a headless emulator in a loop - install, launch, see the screen, tap, type, read the logs. Use when asked to "run/test my Android app", "see the app screen", "take a screenshot of the app", "the app does not start", "build and check on a phone", or to try a UI change on a device without Android Studio.
 license: MIT
 ---
 <!-- Commands fenced as `bash verify` are run on a crew device (API 34) by scripts/check-skills.mjs with $SERIAL/$PKG/$APK set. -->
@@ -19,7 +19,7 @@ In a checkout without the package installed, `crewdroid` = `npx tsx src/cli.ts`.
 | 2. Install the new build | `install` {target, apk} | `crewdroid install $SERIAL $APK [--grant]` |
 | 3. Start / restart the app | `launch` {serial, pkg, restart:true} | `crewdroid launch $SERIAL $PKG --restart` |
 | 4a. Read the screen (outline) | `screen` {serial} | `crewdroid screen $SERIAL` |
-| 4b. Look at the screen (pixels) | `shot` {serial} -> image | `crewdroid shot $SERIAL [file.png]` |
+| 4b. Look at the screen (pixels) | `shot` {serial} -> image | `crewdroid shot $SERIAL [file.png]`; right after a step: `--shot` / `shot:true` on launch, tap, type, swipe, key |
 | 5. Poke it (returns the new screen) | `tap` {serial, text\|id\|x,y\|index}, `type` {serial, text, into}, `swipe`, `key` | `crewdroid tap $SERIAL --text Send`, `crewdroid tap $SERIAL '[3]'`, `crewdroid type $SERIAL hi --into name`, `crewdroid swipe $SERIAL up`, `crewdroid key $SERIAL back` |
 | 6. What did the app print? | `logs` {serial, pkg, since:"1m"} (last 40 lines) | `crewdroid logs $SERIAL $PKG --since 1m` |
 | 7. Finished | `down` {} | `crewdroid down` |

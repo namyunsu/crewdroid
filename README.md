@@ -203,7 +203,7 @@ crewdroid runs Google's `google_atd` images (chosen for lightness). Measured on 
 
 ## Requirements
 
-- Android SDK with command-line tools and emulator >= 36.4 (`ANDROID_SDK_ROOT` or `ANDROID_HOME` must point at it, or `~/.crewdroid/android-sdk` must exist). No SDK yet: `npx crewdroid setup --yes` installs JDK 17 (for sdkmanager only), command-line tools, platform-tools, emulator and the `google_atd` image (`--images 34,31,36`, `--dry-run` lists sizes first); crewdroid downloads the `google_atd` images it needs for the host CPU (x86_64, or arm64-v8a on Apple Silicon / ARM Linux; API 31/34/36, ~0.9 GB each) and shrinks them with `slim`
+- Android SDK with command-line tools and emulator >= 36.4 (`ANDROID_SDK_ROOT` or `ANDROID_HOME` must point at it, or the SDK is in `~/.crewdroid/android-sdk` or Android Studio's default folder). No SDK yet: `npx crewdroid setup --yes` installs JDK 17 (for sdkmanager only), command-line tools, platform-tools, emulator and the `google_atd` image (`--images 34,31,36`, `--dry-run` lists sizes first); crewdroid downloads the `google_atd` images it needs for the host CPU (x86_64, or arm64-v8a on Apple Silicon / ARM Linux; API 31/34/36, ~0.9 GB each) and shrinks them with `slim`
 - Node >= 22
 - From a git checkout instead of npm: run `npm ci && npm run prepack` once. It builds the on-device helper APK (JDK 17) that the npm package already ships; without it `screen`/`tap` fall back to `uiautomator` and `type` takes ASCII only
 - Windows 10/11 x64, macOS on Apple Silicon, or Linux x64/arm64
@@ -242,7 +242,7 @@ Every command takes `--json` and exits non-zero on failure.
 
 | Command | What it does |
 |---|---|
-| `crewdroid shot <serial> [file.png]` | `exec-out screencap -p` to `file.png` (default `./crewdroid-<serial>-<yyyymmdd-HHMMSS>.png`); prints path, width x height and `blackRelaunch` (API 31 black screen recovered first, as in `screen`). The MCP tool returns the PNG as image content plus one text line. |
+| `crewdroid shot <serial> [file.png]` | screenshot to `file.png` (default `./crewdroid-<serial>-<yyyymmdd-HHMMSS-mmm>.png`), taken by the on-device helper once the screen stopped moving (1.2 s at most; up to 5 s while it is one blank colour, e.g. a WebView app still loading), by `adb screencap` when the helper is busy ([measured](docs/measurements/capture.md)). `--shot` on `tap`/`type`/`swipe`/`key`/`launch` (MCP `shot:true`) takes it right after the action in the same call; prints path, width x height and `blackRelaunch` (API 31 black screen recovered first, as in `screen`). The MCP tool returns the PNG as image content plus one text line. |
 | `crewdroid tap <serial> <x> <y>` \| `'[n]'` \| `--text <T>` \| `--id <resource-id>` `[--index N]` | `input tap` at a point, at line `[n]` of the last `screen` outline (no new tree read while the same window has focus), or at the centre of the element whose text / content-desc or resource-id (full or the part after `:id/`) matches: exact first, then case-insensitive contains. No match, or several without `--index` (0-based), exits 1 with the candidates (text, id, bounds). |
 | `crewdroid type <serial> <text> [--into <text\|id>]` | appends the text to the focused field through the on-device helper (any Unicode, e.g. Korean); `--into` taps the field first. Without the helper: `input text`, ASCII only, see below. |
 | `crewdroid swipe <serial> up\|down\|left\|right [--times N]` \| `swipe <serial> x1 y1 x2 y2 [ms]` | finger direction over the middle 50 % of the current screen (`up` scrolls the content down). |
@@ -328,7 +328,7 @@ Any size without editing that file: `crewdroid up --count 2 --screen 1920x720@16
 - Every adb call goes through a guard that only accepts `emulator-<port>` serials, so a USB phone on the same machine is never touched.
 - Emulators run as read-only clones of one base AVD: nothing is saved back, and `down` removes only `crew-*` instances.
 - One crewdroid run at a time per machine (`up`/`down` take a lock).
-- The SDK path comes only from `ANDROID_SDK_ROOT` / `ANDROID_HOME`; nothing is hard-coded.
+- The SDK path comes from `ANDROID_SDK_ROOT` / `ANDROID_HOME`, else `~/.crewdroid/android-sdk`, else Android Studio's default folder.
 
 ## How it stays light
 
