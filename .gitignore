@@ -19,3 +19,4 @@ load-app/local.properties
 sample/server/data/
 *.tgz
 .cache/
+crewdroid-emulator-*.png
