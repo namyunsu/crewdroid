@@ -10,7 +10,7 @@ import { launchDetached } from "./platform.ts";
 // ran `up` is gone (the agent session ended without `down`). A running command (run, layout, hammer...) refreshes the
 // activity file every minute, so it is never cut off. The watcher exits when the devices are gone or a newer `up` replaced it.
 // Library calls of up() (check-*.mjs scripts) start none. `--idle-minutes 0` / CREWDROID_IDLE_MINUTES=0 = keep them.
-export const DEFAULT_IDLE_MINUTES = 60;
+export const DEFAULT_IDLE_MINUTES = 15;
 export const ACTIVITY = () => join(tmpdir(), "crewdroid-activity");
 const PID = () => join(tmpdir(), "crewdroid-reaper.pid");
 

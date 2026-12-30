@@ -51,10 +51,11 @@ export async function prepare(image: string, port = 5580, tries = 3, spec: Spec 
     // NOTE: ANDROID_SNAPSHOT_COMPRESS=1 (emulator's own snapshot compression) saved a 47 % smaller ram.bin, but clones
     // restored from it stayed `adb offline` (API 34, T15). NTFS compression in slimAvd() is used instead.
     await start(name, port, false, ["-no-snapshot-load", "-wipe-data"]);
-    bootSeconds = await waitBoot(serial, Date.now());
+    bootSeconds = await waitBoot(serial, Date.now()).catch((e) => { throw new Error(`${e.message}${vulkanOn() ? "" : '; on some GPUs the emulator needs Vulkan: set CREWDROID_KNOBS={"vulkan":true} and run up again'}`); });
     await sleep(10000); // let boot-time jobs settle so the snapshot is clean
     await adb(serial, ["install", "-r", probeApk()], 120000);
     await adb(serial, ["shell", "pm", "grant", PKG, "android.permission.CAMERA"]);
+    if (spec.gms === false) await adb(serial, ["shell", "pm", "disable-user", "--user", "0", "com.google.android.gms"]);
     // NOTE: API 36 with 768 MB guest RAM wrote no settings_ssaid.xml during prepare, which makeDistinct edits (T16);
     // the probe's ANDROID_ID read makes SettingsProvider create it.
     await adb(serial, ["shell", "am", "start", "-W", "-n", `${PKG}/.ProbeActivity`, "--es", "check", "id"], 60000);

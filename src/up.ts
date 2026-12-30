@@ -80,7 +80,7 @@ function pickImages(api?: number | "latest") {
   return hit;
 }
 
-export async function up(count: number, basePort = 5580, names?: string[], window = false, custom: { screens?: string[]; profilesFile?: string; api?: number | "latest"; cores?: number; ramMB?: number; load?: string; wifi?: boolean; allowNoHelper?: boolean } = {}) {
+export async function up(count: number, basePort = 5580, names?: string[], window = false, custom: { screens?: string[]; profilesFile?: string; api?: number | "latest"; cores?: number; ramMB?: number; gms?: boolean; load?: string; wifi?: boolean; allowNoHelper?: boolean } = {}) {
   // Validate every input before taking the lock or launching anything.
   const screens = (custom.screens ?? []).map(parseScreen);
   const all = [...loadProfiles(), ...(custom.profilesFile ? loadProfilesFile(custom.profilesFile) : [])];
@@ -90,7 +90,7 @@ export async function up(count: number, basePort = 5580, names?: string[], windo
   const images = pickImages(custom.api);
   if (custom.load !== undefined) checkLevel(custom.load);
   const slots = assign(count, profiles, images).map((s) => {
-    const spec = { ramMB: custom.ramMB ?? s.profile.ramMB, cores: custom.cores ?? s.profile.cores };
+    const spec = { ramMB: custom.ramMB ?? s.profile.ramMB, cores: custom.cores ?? s.profile.cores, gms: custom.gms };
     checkSpec(s.image, spec, { cpus: cpus().length, freeMB: freemem() / 2 ** 20 });
     return { ...s, spec, avd: avdName(s.image, spec) };
   });

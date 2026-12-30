@@ -38,6 +38,10 @@ test("spec: default spec keeps the old AVD name; another spec gets its own, with
   assert.equal(a, "crew-android-36-google_atd-r2048-c4");
   assert.deepEqual([ramMB(a), coresOf(a)], [2048, 4]);
   assert.deepEqual([ramMB("crew-android-31-google_atd"), coresOf("crew-android-31-google_atd")], [768, 2]);
+  assert.equal(avdName(img, { gms: true }), "crew-android-36-google_atd");
+  assert.equal(avdName(img, { gms: false }), "crew-android-36-google_atd-nogms");
+  const g = avdName(img, { gms: false, ramMB: 2048 });
+  assert.deepEqual([g, ramMB(g), coresOf(g)], ["crew-android-36-google_atd-nogms-r2048-c2", 2048, 2]);
   assert.equal(avdName("android-31/google_atd", { cores: 1 }), "crew-android-31-google_atd-r768-c1");
 });
 

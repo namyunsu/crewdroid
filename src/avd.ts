@@ -12,10 +12,11 @@ process.env.ANDROID_AVD_HOME = avdHome(); // avdmanager and emulator (children) 
 // NOTE: a quickboot snapshot saved with one -memory/-cores does not load with another ("starting from scratch. Reason:
 // different AVD configuration", docs/measurements/spec.md), so a non-default spec gets its own base AVD + snapshot:
 // "crew-android-34-google_atd-r2048-c4". The default spec keeps the old name (T64).
-export interface Spec { ramMB?: number; cores?: number }
+// gms: false = Google Play services disabled in the saved snapshot (up --no-gms): "crew-android-34-google_atd-nogms[-r..-c..]".
+export interface Spec { ramMB?: number; cores?: number; gms?: boolean }
 export const CORES = 2; // default guest CPUs
 export const avdName = (image: string, spec: Spec = {}) => {
-  const base = `crew-${image.replace("/", "-")}`, r = spec.ramMB ?? ramMB(image), c = spec.cores ?? CORES;
+  const base = `crew-${image.replace("/", "-")}${spec.gms === false ? "-nogms" : ""}`, r = spec.ramMB ?? ramMB(image), c = spec.cores ?? CORES;
   return r === ramMB(image) && c === CORES ? base : `${base}-r${r}-c${c}`;
 };
 // up --avd <name> (T84): a user-made AVD is booted as is, so only names crewdroid does not own and that exist are accepted.
@@ -67,11 +68,12 @@ function hostGpu(): string {
 }
 // NOTE: emulator 37.2 with -gpu host plus -feature -Vulkan never finishes booting (Windows, NVIDIA, 2026-11-03; either flag
 // alone boots in 30 s), so there the Vulkan saving is given up: +175 MB per device (docs/measurements/features.md).
+// 37.2.12 boots without it (RTX 5070 Ti, 2026-12-29). CREWDROID_KNOBS={"vulkan":true} turns it back on.
 export function vulkanOn(): boolean {
   if (KNOBS.vulkan || KNOBS.gpu !== "host") return KNOBS.vulkan;
   try {
-    const [maj, min] = (readFileSync(join(sdkRoot(), "emulator", "source.properties"), "utf8").match(/^Pkg\.Revision=(\d+)\.(\d+)/m) ?? []).slice(1).map(Number);
-    return maj > 37 || (maj === 37 && min >= 2);
+    const [maj, min, patch] = (readFileSync(join(sdkRoot(), "emulator", "source.properties"), "utf8").match(/^Pkg\.Revision=(\d+)\.(\d+)(?:\.(\d+))?/m) ?? []).slice(1).map(Number);
+    return maj > 37 || (maj === 37 && min >= 2 && !(min === 2 && patch === 12));
   } catch { return false; }
 }
 export const KNOBS: { ramMB: number; ramMBByApi: Record<string, number>; lowRam: boolean; heapMB: number; audio: boolean; sensors: boolean; gpu: string; fileBacked: boolean; vulkan: boolean; coldBoot: boolean } = {
