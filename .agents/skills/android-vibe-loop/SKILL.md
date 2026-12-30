@@ -29,6 +29,7 @@ Edit code, rebuild, then repeat 2-6 on the same device; boot (`up`) only once. A
 App built on a WebView (Capacitor, Cordova, hybrid)? Boot with `up --ram 2048` (MCP `ram: 2048`): at the default 896 MB Android can kill
 the page, which reloads and looks like an app bug. Check it: `adb -s $SERIAL logcat -d | grep 'lowmemorykiller.*sandboxed_process'`.
 App without Google maps, location or push? Boot with `up --no-gms` (MCP `gms: false`): less RAM, and pages show sooner and more evenly. Can be combined with `--ram 2048`.
+`up` printed an `UPDATE` line? A newer crewdroid is out: tell the user, or run its command after `down`.
 Does the keyboard cover a field? `env $SERIAL keyboard on` (API 36), tap the field, then `shot`: the keyboard is the blank area at the bottom.
 
 Pick `screen` before `tap`/`type`: one line per element, e.g. `[3] btn "Send" #send @540,1210` (role, text, id, centre).

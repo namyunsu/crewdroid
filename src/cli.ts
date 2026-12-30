@@ -2,7 +2,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import type { NetCommand, Transport } from "./net.ts";
 import type { StepName } from "./setup.ts";
+import { GUIDE } from "./guide.ts";
 import { busy, idleMinutes, startReaper } from "./reaper.ts";
+import { VERSION, latest, updateNotice } from "./version.ts";
 import { trayAction } from "./tray.ts";
 // NOTE (T79): each command imports its own module inside its branch; a top-level import of every module cost ~190 ms per call.
 
@@ -35,10 +37,11 @@ const COMMANDS = "up, devices, down, slim, measure, judge, proxy, prepare, ident
 
 async function main() {
   const [cmd] = positionals;
-  if (values.help || cmd === "help") return console.log(`usage: crewdroid <command> [options]\nscreenshot of an app: up -> install <serial> app.apk -> launch <serial> <pkg> --shot -> shot <serial> [file.png] -> down\ncommands: ${COMMANDS}\nexample: crewdroid up (one device) | crewdroid up --count 3 | crewdroid up --api 31 | crewdroid up --cores 4 --ram 2048 | crewdroid up --load mid | crewdroid up --count 3 --wifi (each device can get Wi-Fi, +9.4 % idle RAM; default one at a time)`);
+  if (values.help || cmd === "help") return console.log(`${[updateNotice(), GUIDE].filter(Boolean).join("\n")}\n\nusage: crewdroid <command> [options]\ncommands: ${COMMANDS}\nexample: crewdroid up (one device) | crewdroid up --count 3 | crewdroid up --api 31 | crewdroid up --cores 4 --ram 2048 | crewdroid up --no-gms | crewdroid up --load mid | crewdroid up --count 3 --wifi (each device can get Wi-Fi, +9.4 % idle RAM; default one at a time)`);
   if (values.version || cmd === "version") {
-    const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
-    return console.log(values.json ? JSON.stringify({ version }) : version);
+    const found = cmd === "version" ? await latest(true) : undefined; // `--version` stays offline and instant
+    if (found && !values.json) console.error(updateNotice(found) ?? "up to date");
+    return console.log(values.json ? JSON.stringify({ version: VERSION, ...(found ? { latest: found, update: updateNotice(found) ?? null } : {}) }) : VERSION);
   }
   if (cmd) trayAction(cmd, envArgs?.[0] ?? positionals[1]);
   if (cmd && !["down", "reap", "mcp"].includes(cmd)) busy(); // the idle watcher (src/reaper.ts) counts every other command as use
@@ -107,10 +110,12 @@ async function main() {
     if (api !== undefined && !Number.isInteger(api)) throw new Error(`--api must be a number like 31|34|36, got '${values.api}'`);
     const num = (k: "cores" | "ram") => (values[k] === undefined ? undefined : Number(values[k]));
     const d = upDefaults({ count: values.count === undefined ? undefined : Number(values.count), profiles: (values.profiles ?? values.profile)?.split(","), api, screens, profilesFile: values["profiles-file"] });
-    const idle = idleMinutes(values["idle-minutes"]);
+    const idle = idleMinutes(values["idle-minutes"]), asked = latest();
     const r = values.avd ? await upUserAvd(values.avd, Number(values["base-port"]), values.window) : await up(d.count, Number(values["base-port"]), d.names, values.window, { screens, profilesFile: values["profiles-file"], api: d.api, cores: num("cores"), ramMB: num("ram"), gms: values["no-gms"] ? false : undefined, load: values.load, wifi: values.wifi, allowNoHelper: values["allow-no-helper"] });
     await startReaper(r.devices.map((x) => x.port), idle);
-    console.log(values.json ? JSON.stringify(r, null, 2) : values.avd ? r.devices.map((d: any) => `${d.serial} ${d.avd} API ${d.api} ${d.wmSize.replace("Physical size: ", "")}`).join("\n") : r.devices.map((d: any) => `${d.serial} ${d.profile} API ${d.api} ${d.width}x${d.height}@${d.density} ${d.cores} cores ${d.ramMB} MB${d.load ? ` load ${d.load.level} MemAvailable ${d.load.guest.memAvailablePct}%` : ""}`).join("\n"));
+    const update = updateNotice(await asked);
+    if (update) console.error(update);
+    console.log(values.json ? JSON.stringify(update ? { ...r, update } : r, null, 2) : values.avd ? r.devices.map((d: any) => `${d.serial} ${d.avd} API ${d.api} ${d.wmSize.replace("Physical size: ", "")}`).join("\n") : r.devices.map((d: any) => `${d.serial} ${d.profile} API ${d.api} ${d.width}x${d.height}@${d.density} ${d.cores} cores ${d.ramMB} MB${d.load ? ` load ${d.load.level} MemAvailable ${d.load.guest.memAvailablePct}%` : ""}`).join("\n"));
     return;
   }
   if (cmd === "devices") {

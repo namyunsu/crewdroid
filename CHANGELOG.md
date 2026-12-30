@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- The MCP server tells an agent on connect what crewdroid is for, the loop, its strengths and its limits; `crewdroid help` prints the same text.
+- `up`, `help` and the MCP server print one `UPDATE` line when npm has a newer version (asked at most once a day, nothing is installed by itself, `CREWDROID_NO_UPDATE_CHECK=1` = off). `crewdroid version` asks right away.
+
+### Fixed
+- No more "not the verified toolchain" warning on emulator 37.2.12.
+- The MCP server reports the real package version instead of 0.0.1.
+
 ## [0.2.9] - 2026-12-30
 
 ### Added

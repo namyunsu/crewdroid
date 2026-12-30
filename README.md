@@ -159,6 +159,8 @@ What an agent gets is a contract, not speed claims: JSON in, JSON out, an exit c
 
 - **Every command is machine-readable**: `--json`, non-zero exit on failure, read-back after every setter, clear error before any adb call on bad input.
 - **MCP server**: `crewdroid mcp` exposes `devices`, `up`, `down`, `net`, `env`, `app`, `fold`, `triage`, `screen`, `perf`, `apk`, `judge`, `hammer`, `run` over stdio — the same functions the CLI calls, no second implementation.
+- **Explains itself**: the MCP server sends what crewdroid is for, the loop to follow and its limits when an agent connects; `crewdroid help` prints the same text.
+- **Says when it is old**: `up`, `help` and the MCP server print one `UPDATE` line with the command to run when npm has a newer version; `crewdroid version` asks now. It is a plain request to registry.npmjs.org at most once a day, nothing about you or your app is sent, nothing is installed by itself; `CREWDROID_NO_UPDATE_CHECK=1` turns it off.
 - **Skills** in [`.agents/skills/`](.agents/skills/) (read by Claude Code, Cursor, Gemini CLI, Copilot, Codex): `crewdroid`, `android-triage`, `android-screen`, `android-permissions-intents`, `android-apk`, `android-perf`, `android-offline-concurrency`. Each is a short recipe of exact commands whose output the agent can act on.
 - **`AGENTS.md`** with the rules an agent must keep (adb only against `emulator-<port>`, one run at a time, never a barrier) and **`CLAUDE.md`** for Claude Code.
 - **Safe on a shared machine**: a USB phone plugged into the same PC is never touched; clones are read-only; `down` kills only `crew-*`.
@@ -172,6 +174,12 @@ claude plugin marketplace add namyunsu/crewdroid && claude plugin install crewdr
 ```
 
 Cursor: [install the MCP server](cursor://anysphere.cursor-deeplink/mcp/install?name=crewdroid&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImNyZXdkcm9pZCIsIm1jcCJdfQ==) · Codex / Gemini CLI / Copilot: the skills and `AGENTS.md` are picked up from the repo.
+
+No MCP? Any agent that reads a rules file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules`) finds crewdroid from one line in it:
+
+```text
+Android emulator, app checks and screenshots: use `crewdroid` (run `crewdroid help` first).
+```
 
 ## What it finds
 

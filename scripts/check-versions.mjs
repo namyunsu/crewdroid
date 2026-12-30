@@ -23,9 +23,9 @@ for (const [k, v] of Object.entries(found)) console.log(`${v === want ? "PASS" :
 
 // docs/compat.md must list what src/compat.ts warns against (regex, not import: Node 22 cannot load .ts)
 const src = read("src/compat.ts"), md = read("docs/compat.md");
-const em = src.match(/emulator: "([\d.]+)"/)?.[1];
+const ems = JSON.parse(src.match(/emulators: (\[[^\]]*\])/)[1]);
 const imgs = Object.entries(JSON.parse(src.match(/images: (\{[^}]*\})/)[1].replace(/(\d+):/g, '"$1":')));
-const compatOk = !!em && md.includes(`| emulator | ${em} `) && imgs.length === 3 && imgs.every(([a, r]) => md.includes(`| google_atd android-${a} (x86_64) | revision ${r} |`));
+const compatOk = ems.length > 0 && ems.every((e) => md.includes(`| emulator | ${e} `)) && imgs.length === 3 && imgs.every(([a, r]) => md.includes(`| google_atd android-${a} (x86_64) | revision ${r} |`));
 console.log(`${compatOk ? "PASS" : "FAIL"} docs/compat.md matches src/compat.ts VERIFIED`);
 
 // the MCP Registry refuses longer descriptions (422), after npm has already taken the version

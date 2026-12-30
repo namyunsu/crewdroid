@@ -17,6 +17,10 @@ crewdroid 는 앱을 개발하는 동안 빌드하고 확인하는 루프에 쓰
 
 구글 지도·위치·푸시를 쓰지 않는 앱은 `up --no-gms` 로 켜면 구글 서비스가 꺼진 기기가 뜬다(첫 사용 때 기본 이미지를 약 1분 만든다). API 34, 896 MB 에서 PC 메모리 20~110 MB 감소, 웹뷰 앱 첫 화면이 3~20초 이상에서 3~5초로 고르게 빨라졌다(9회). API 31·36 은 재지 않았다.
 
+AI 가 연결되면 crewdroid 가 용도·사용 순서·장점·한계를 먼저 알려 준다(MCP 서버, `crewdroid help` 도 같은 내용). npm 에 새 버전이 있으면 `up`·`help`·MCP 서버가 `UPDATE` 한 줄과 업데이트 명령을 보여 준다. 하루 한 번 이하로 npm 에 버전만 묻고, 스스로 설치하지 않는다. 바로 확인: `crewdroid version`, 끄기: `CREWDROID_NO_UPDATE_CHECK=1`.
+
+MCP 없이 쓰려면 AI 가 읽는 규칙 파일(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md` 등)에 한 줄을 넣는다: `안드로이드 에뮬레이터·앱 확인·화면 캡처는 crewdroid 로 한다 (먼저 crewdroid help 실행).`
+
 에이전트가 `down` 을 잊은 기기는 알아서 꺼진다. `up` 이 작은 감시 프로세스(램 70 MB, CPU 코어 1개의 0.02 %)를 남기는데, crewdroid 명령이 15분 동안 없거나 `up` 을 실행한 MCP 서버가 종료되면 `down` 을 실행한다. `run`·`layout` 같은 긴 명령은 도는 동안 사용 중으로 친다. `up --idle-minutes 120` 으로 시간을 바꾸고(MCP `idleMinutes`, 환경 변수 `CREWDROID_IDLE_MINUTES`), `0` 이면 `down` 할 때까지 그대로 둔다.
 
 ## 앱 하나를 에이전트가 양쪽에서 만들어 보기

@@ -45,8 +45,8 @@ After publishing: `npx crewdroid <cmd>`. Every command takes `--json` and exits 
 | `mcp` | stdio MCP server wrapping the commands above | implemented |
 | `prepare`, `identity`, `slim`, `measure` | base-image maintenance and measurement | implemented |
 | `reap` | internal: the idle watcher `up` starts (not for people) | implemented |
-| `version` | print the package version (`crewdroid --version`, also `--json`) | implemented |
-| `help` | usage text | implemented |
+| `version` | print the package version and ask npm for a newer one (`--json`: `{version, latest, update}`; `crewdroid --version` = no network). `up`, `help` and the MCP server print an `UPDATE` line when one is out: tell the user, or run its command after `down` (`CREWDROID_NO_UPDATE_CHECK=1` = off) | implemented |
+| `help` | what crewdroid is for, the loop, limits, usage (same text as the MCP `instructions`, `src/guide.ts`) | implemented |
 
 ## Vibe-coding loop (one device, build and check an app)
 Skill: `.agents/skills/android-vibe-loop/SKILL.md`. Same names as MCP tools and CLI commands; pass the serial from `up` to every step.

@@ -17,6 +17,8 @@ import { busy, idleMinutes, startReaper } from "./reaper.ts";
 import { shot, shotContent } from "./shot.ts";
 import { trayAction } from "./tray.ts";
 import { down, up, upDefaults, upUserAvd } from "./up.ts";
+import { GUIDE } from "./guide.ts";
+import { VERSION, latest, updateNotice } from "./version.ts";
 
 // A feature module adds MCP tools by exporting `mcpTools: Tool[]`; serve() picks up every src/*.ts that does.
 // `long` tools get a `timeoutSec` input and should print progress with console.error (sent as logging notifications).
@@ -55,10 +57,11 @@ const core: Tool[] = [
     name: "up", long: true, description: "Start of the loop: boot headless emulators (1-3 min). No args = ONE device (s24ultra, newest API <= 36), the right choice for building/checking an app; count > 1 mixes Galaxy profiles and Android versions. How many: 1 to build/check an app; 2-3 to reproduce multi-user bugs (duplicate / lost / overwritten records); one per screen or Android version you must check (or name them with profiles). Each device takes about 1.5 GB of host RAM; a count the available RAM cannot hold fails before booting and says how many fit. An app whose screens are WebViews (Capacitor, Cordova, hybrid) needs ram: 2048: at the default 896 MB Android can kill the page. Returns {devices:[{serial, api, profile, wmSize}]}; pass serial to every other tool.",
     input: { avd: z.string().optional().describe("name of an AVD you made yourself: booted as is (no clone, no reset), its data survives down; count/api/profiles/cores/ram/load/wifi are ignored"), count: z.number().int().min(1).optional(), api: z.number().int().optional().describe("pin the image API, e.g. 31|34|36"), profiles: z.array(z.string()).optional().describe("profile names from profiles/galaxy.json"), cores: z.number().int().optional().describe("guest CPUs, e.g. 1|2|4|6|8 (default 2; <= host CPUs)"), ram: z.number().int().optional().describe("guest RAM MB, 896..8192 (default 896, API 31 768; 2048 for WebView apps, about +1.2 GB host RAM)"), load: z.enum(["off", "low", "mid", "high"]).optional().describe("used-phone load applied after boot (see the load tool)"), gms: z.boolean().optional().describe("false = Google Play services off (own base image, made on first use); not for apps that use maps, location or push from Google"), wifi: z.boolean().optional().describe("true = each device can get its own Wi-Fi address (31 of 33 measured device boots; default: one device at a time; +9.4 % idle RAM)"), allowNoHelper: z.boolean().optional().describe("true = keep the devices when the on-device helper fails (screen/tap/type then use the slower uiautomator/input)"), idleMinutes: z.number().int().min(0).optional().describe("devices stop after this many minutes without a crewdroid call, and when this MCP server exits (default 15; 0 = never)"), basePort: z.number().int().default(5580) },
     run: async (a) => {
-      const d = upDefaults(a), idle = idleMinutes(a.idleMinutes);
+      const d = upDefaults(a), idle = idleMinutes(a.idleMinutes), asked = latest();
       const r: any = a.avd ? await upUserAvd(a.avd, a.basePort) : await up(d.count, a.basePort, d.names, false, { api: d.api, cores: a.cores, ramMB: a.ram, gms: a.gms, load: a.load, wifi: a.wifi, allowNoHelper: a.allowNoHelper });
       await startReaper(r.devices.map((x: { port: number }) => x.port), idle, process.pid);
-      return r;
+      const update = updateNotice(await asked);
+      return update ? { ...r, update } : r;
     },
   },
   { name: "down", description: "End of the loop: kill every crewdroid (crew-*) emulator. Always call it when finished. Returns {killed: pids, ports}.", input: {}, run: () => down() },
@@ -111,7 +114,8 @@ async function moduleTools(): Promise<Tool[]> {
 const text = (s: string, isError = false) => ({ content: [{ type: "text" as const, text: s }], isError });
 
 export async function serve() {
-  const server = new McpServer({ name: "crewdroid", version: "0.0.1" }, { capabilities: { logging: {} } });
+  void latest(); // refreshes the answer for the next start; `up` reports it too
+  const server = new McpServer({ name: "crewdroid", version: VERSION }, { capabilities: { logging: {} }, instructions: [updateNotice(), GUIDE].filter(Boolean).join("\n") });
   // NOTE: stdout is the JSON-RPC channel. Library progress lines go to stderr and, as logging notifications, to the client.
   const err = console.error.bind(console);
   console.log = console.error = (...a: unknown[]) => {
