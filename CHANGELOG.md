@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.11] - 2026-12-31
+
 ### Added
 - Touches, key presses and app starts from other tools (a Maestro flow, mobile-mcp, plain adb, a mouse) keep the devices from stopping by themselves; before, only crewdroid commands did.
 - A command on a device that is not running says so, why it stopped and what to do, instead of adb's `device not found`.
