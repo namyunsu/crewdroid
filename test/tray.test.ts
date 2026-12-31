@@ -3,14 +3,17 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { TRAY_ACTIVITY, TRAY_STATE, startTray, trayAction, trayClear, trayState } from "../src/tray.ts";
+import { TRAY_ACTIVITY, TRAY_STATE, startTray, trayAction, trayClear, trayIdle, trayState } from "../src/tray.ts";
 
 process.env.CREWDROID_TRAY_DIR = mkdtempSync(join(tmpdir(), "tray-"));
 const dev = { serial: "emulator-5580", port: 5580, profile: "s24ultra", api: 36 };
 
 test("up writes the state, a command writes one line, down clears both", () => {
   trayState("starting", [dev], "win32");
-  assert.deepEqual(JSON.parse(readFileSync(TRAY_STATE(), "utf8")), { status: "starting", pid: process.pid, devices: [dev] });
+  const state = () => JSON.parse(readFileSync(TRAY_STATE(), "utf8"));
+  assert.deepEqual({ ...state(), bin: existsSync(state().bin) }, { status: "starting", pid: process.pid, devices: [dev], node: process.execPath, bin: true });
+  trayIdle(15, "f");
+  assert.deepEqual([state().status, state().idleMinutes, state().idleFile], ["starting", 15, "f"]);
   trayAction("tap", "emulator-5580");
   assert.equal(readFileSync(TRAY_ACTIVITY(), "utf8"), "tap emulator-5580");
   trayClear();
@@ -39,4 +42,8 @@ test("the icon starts on Windows only, not with CREWDROID_NO_TRAY", () => {
   assert.equal(calls.length, 0);
   startTray("win32", sp);
   assert.match(calls[0].at(-1)!, /Start-Process powershell -WindowStyle Hidden .*-File ".*tray\.ps1"/);
+});
+
+test("tray.ps1 keeps its BOM: PowerShell 5.1 garbles the Korean text without it", () => {
+  assert.deepEqual([...readFileSync(join(import.meta.dirname, "../src/tray.ps1")).subarray(0, 3)], [0xef, 0xbb, 0xbf]);
 });

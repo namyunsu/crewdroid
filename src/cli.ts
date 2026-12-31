@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import type { NetCommand, Transport } from "./net.ts";
 import type { StepName } from "./setup.ts";
 import { GUIDE } from "./guide.ts";
-import { busy, idleMinutes, startReaper } from "./reaper.ts";
+import { busy, goneHint, idleMinutes, startReaper } from "./reaper.ts";
 import { VERSION, latest, updateNotice } from "./version.ts";
 import { trayAction } from "./tray.ts";
 // NOTE (T79): each command imports its own module inside its branch; a top-level import of every module cost ~190 ms per call.
@@ -355,8 +355,9 @@ async function shotAfter() {
   (values.json ? console.error : console.log)(`shot: ${r.path}`); // stdout stays one JSON document
 }
 
-main().then(shotAfter).catch((e) => {
-  const msg = e instanceof Error ? e.message : String(e);
+main().then(shotAfter).catch(async (e) => {
+  const raw = e instanceof Error ? e.message : String(e);
+  const msg = await goneHint(envArgs?.[0] ?? positionals[1]) ?? raw;
   console.error(values.json || envArgs?.includes("--json") ? JSON.stringify({ ok: false, error: msg }) : `error: ${msg}`);
   process.exit(1);
 });

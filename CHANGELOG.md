@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Touches, key presses and app starts from other tools (a Maestro flow, mobile-mcp, plain adb, a mouse) keep the devices from stopping by themselves; before, only crewdroid commands did.
+- A command on a device that is not running says so, why it stopped and what to do, instead of adb's `device not found`.
+- Windows tray: a panel with the devices, the last action, the time left until the automatic stop, and buttons to extend it or stop all. English or Korean, light or dark. It shows for 5 s once the devices are ready, without taking the focus.
+
 ## [0.2.10] - 2026-12-31
 
 ### Added

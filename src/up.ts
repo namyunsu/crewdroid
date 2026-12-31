@@ -102,7 +102,7 @@ export async function up(count: number, basePort = 5580, names?: string[], windo
     if (await adb(`emulator-${p}`, ["get-state"], 5000, false).then(() => true, () => false)) throw new Error(`emulator-${p} already running (crewdroid down?)`);
   }
   const serials = ports.map((p) => `emulator-${p}`);
-  trayState("starting", slots.map((s, i) => ({ serial: serials[i], port: ports[i], profile: s.profile.name, api: s.api })));
+  trayState("starting", slots.map((s, i) => ({ serial: serials[i], port: ports[i], profile: s.profile.name, model: s.profile.model, api: s.api })));
   startTray();
   // A source checkout has no helper APK until it is built (npm ships one): build it alongside the boot, once.
   const helperBuilt = helperFresh() ? Promise.resolve() : (console.error("building the agent helper APK (first run or changed source)"), buildHelper());
@@ -181,7 +181,7 @@ export async function up(count: number, basePort = 5580, names?: string[], windo
     for (const d of devices.filter((x) => x.relaunchBlack)) {
       console.error(`WARN ${d.serial} API ${d.api}: screen can stay black after am start -S / force-stop + immediate start; wait 2 s between stop and start (ADR 0005)`);
     }
-    trayState("ready", devices.map((d) => ({ serial: d.serial, port: d.port, profile: d.profile, api: d.api })));
+    trayState("ready", devices.map((d) => ({ serial: d.serial, port: d.port, profile: d.profile, model: d.model, api: d.api })));
     return { date: new Date().toISOString(), count, devices };
   } catch (e) {
     await down();

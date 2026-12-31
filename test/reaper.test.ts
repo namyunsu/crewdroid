@@ -5,7 +5,7 @@ import { createServer } from "node:net";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { idleMinutes, reap } from "../src/reaper.ts";
+import { deviceIdleMs, idleMinutes, reap } from "../src/reaper.ts";
 
 test("idleMinutes: flag, then CREWDROID_IDLE_MINUTES, then 15; 0 = never", () => {
   const env = process.env.CREWDROID_IDLE_MINUTES;
@@ -39,4 +39,14 @@ test("reap exits once the devices' console ports stop answering, or when a newer
     setTimeout(() => writeFileSync(pid, "1"), 50);
     assert.equal(await run, "replaced by a newer up");
   } finally { live.close(); }
+});
+
+test("deviceIdleMs: the later of the last touch and the last activity start", () => {
+  const touch = "lastUserActivityTime=44950 (90000 ms ago)\n  lastUserActivityTimeNoChangeLights=0 (5 ms ago)\n";
+  const start = "lastLaunchTime=-1h2m3s4ms\nlastLaunchTime=-9s500ms\n";
+  assert.equal(deviceIdleMs(touch), 90000);
+  assert.equal(deviceIdleMs(touch + start), 9500);
+  assert.equal(deviceIdleMs(touch + "lastLaunchTime=-2m0s1ms"), 90000);
+  assert.equal(deviceIdleMs("lastLaunchTime=-1h2m3s4ms"), 3723004);
+  assert.equal(deviceIdleMs(""), undefined);
 });

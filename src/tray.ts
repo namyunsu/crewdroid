@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -10,10 +10,16 @@ export const TRAY_STATE = () => join(dir(), "crewdroid-tray.json");
 export const TRAY_ACTIVITY = () => join(dir(), "crewdroid-tray.last");
 const off = (platform: string) => platform !== "win32" || !!process.env.CREWDROID_NO_TRAY;
 
-export type TrayDevice = { serial: string; port: number; profile: string; api: number };
+export type TrayDevice = { serial: string; port: number; profile: string; model?: string; api: number };
 
 export function trayState(status: "starting" | "ready", devices: TrayDevice[], platform: string = process.platform) {
-  if (!off(platform)) writeFileSync(TRAY_STATE(), JSON.stringify({ status, pid: process.pid, devices }));
+  if (!off(platform)) writeFileSync(TRAY_STATE(), JSON.stringify({ status, pid: process.pid, devices, node: process.execPath, bin: join(import.meta.dirname, "..", "bin", "crewdroid.mjs") }));
+}
+
+// The panel counts down to the automatic stop and its button resets it; without this call it says there is none.
+export function trayIdle(minutes: number, activityFile: string) {
+  if (!existsSync(TRAY_STATE())) return;
+  writeFileSync(TRAY_STATE(), JSON.stringify({ ...JSON.parse(readFileSync(TRAY_STATE(), "utf8")), idleMinutes: minutes, idleFile: activityFile }));
 }
 
 // Command and serial only: `type` arguments can be passwords and these files are plain text.
