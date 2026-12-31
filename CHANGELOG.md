@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.10] - 2026-12-31
+
 ### Added
 - The MCP server tells an agent on connect what crewdroid is for, the loop, its strengths and its limits; `crewdroid help` prints the same text.
 - `up`, `help` and the MCP server print one `UPDATE` line when npm has a newer version (asked at most once a day, nothing is installed by itself, `CREWDROID_NO_UPDATE_CHECK=1` = off). `crewdroid version` asks right away.
