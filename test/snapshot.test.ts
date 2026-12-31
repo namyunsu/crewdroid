@@ -33,12 +33,14 @@ test("emulatorArgs: wifi merges -WiFiPacketStream into the one -feature list, cl
   assert.ok(!emulatorArgs(avd, 5580, false, [], false, true).join(" ").includes("WiFiPacketStream"));
 });
 
-test("vulkanOn: kept off up to emulator 37.1, back on from 37.2 (but not 37.2.12) with -gpu host", { skip: process.env.CREWDROID_KNOBS ? "CREWDROID_KNOBS set" : false }, () => {
+test("vulkanOn: kept off up to emulator 37.1, back on from 37.2 (but not 37.2.12 and 37.3.10) with -gpu host", { skip: process.env.CREWDROID_KNOBS ? "CREWDROID_KNOBS set" : false }, () => {
   try {
     assert.equal(vulkanOn(), false);
-    emulatorRev("37.2.12");
-    assert.equal(vulkanOn(), false);
-    for (const r of ["37.2.11", "37.2.13", "37.3.1", "38.0.0"]) {
+    for (const r of ["37.2.12", "37.3.10"]) {
+      emulatorRev(r);
+      assert.equal(vulkanOn(), false, r);
+    }
+    for (const r of ["37.2.11", "37.2.13", "37.3.1", "37.3.11", "38.0.0"]) {
       emulatorRev(r);
       assert.equal(vulkanOn(), KNOBS.gpu === "host", r); // swiftshader (Linux CI) boots with -Vulkan
     }

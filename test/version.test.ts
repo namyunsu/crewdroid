@@ -18,12 +18,13 @@ test("updateNotice: only for a newer version, says how to update", () => {
   assert.equal(updateNotice("999.0.0; rm -rf"), undefined);
 });
 
-test("compatWarning: 37.1.x and 37.2.12 are verified, 37.2.13 warns", () => {
+test("compatWarning: 37.1.x, 37.2.12 and 37.3.10 are verified, 37.2.13 warns", () => {
   const sdk = mkdtempSync(join(tmpdir(), "crew-compat-"));
   mkdirSync(join(sdk, "emulator"));
   const at = (r: string) => { writeFileSync(join(sdk, "emulator", "source.properties"), `Pkg.Revision=${r}\n`); return compatWarning(sdk); };
   assert.equal(at("37.1.11"), undefined);
   assert.equal(at("37.2.12"), undefined);
+  assert.equal(at("37.3.10"), undefined);
   assert.match(at("37.2.13")!, /emulator 37\.2\.13/);
   assert.match(at("37.10.1")!, /emulator 37\.10\.1/);
 });

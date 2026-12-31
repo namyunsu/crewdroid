@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-12-31
+
+### Changed
+- Emulator 37.3.10 is verified: no warning, and host Vulkan is off on it too (about 215 MB less host RAM per device). Base images made with 37.2.12 keep working.
+- Shorter README; every command and option is now in `docs/commands.md`, the measured comparisons in `docs/comparison.md`.
+
 ## [0.2.11] - 2026-12-31
 
 ### Added

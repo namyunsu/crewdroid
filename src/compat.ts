@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // T68: the toolchain every check-*.mjs was last run on. Keep in step with docs/compat.md (scripts/check-versions.mjs compares them).
-export const VERIFIED = { emulators: ["37.1", "37.2.12"], images: { "31": "1", "34": "1", "36": "1" } as Record<string, string> };
+export const VERIFIED = { emulators: ["37.1", "37.2.12", "37.3.10"], images: { "31": "1", "34": "1", "36": "1" } as Record<string, string> };
 
 const rev = (dir: string) => readFileSync(join(dir, "source.properties"), "utf8").match(/^Pkg\.Revision=(.+)$/m)?.[1]?.trim();
 

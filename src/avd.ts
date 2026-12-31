@@ -68,12 +68,12 @@ function hostGpu(): string {
 }
 // NOTE: emulator 37.2 with -gpu host plus -feature -Vulkan never finishes booting (Windows, NVIDIA, 2026-11-03; either flag
 // alone boots in 30 s), so there the Vulkan saving is given up: +175 MB per device (docs/measurements/features.md).
-// 37.2.12 boots without it (RTX 5070 Ti, 2026-12-29). CREWDROID_KNOBS={"vulkan":true} turns it back on.
+// 37.2.12 and 37.3.10 boot without it (RTX 5070 Ti, 2026-12-29 and 2026-12-31). CREWDROID_KNOBS={"vulkan":true} turns it back on.
 export function vulkanOn(): boolean {
   if (KNOBS.vulkan || KNOBS.gpu !== "host") return KNOBS.vulkan;
   try {
     const [maj, min, patch] = (readFileSync(join(sdkRoot(), "emulator", "source.properties"), "utf8").match(/^Pkg\.Revision=(\d+)\.(\d+)(?:\.(\d+))?/m) ?? []).slice(1).map(Number);
-    return maj > 37 || (maj === 37 && min >= 2 && !(min === 2 && patch === 12));
+    return maj > 37 || (maj === 37 && min >= 2 && !["2.12", "3.10"].includes(`${min}.${patch}`));
   } catch { return false; }
 }
 export const KNOBS: { ramMB: number; ramMBByApi: Record<string, number>; lowRam: boolean; heapMB: number; audio: boolean; sensors: boolean; gpu: string; fileBacked: boolean; vulkan: boolean; coldBoot: boolean } = {
