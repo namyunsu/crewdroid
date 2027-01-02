@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+- Android 16: a screenshot of the empty black home screen took 5.6 s (taken for an app still loading); now 0.4 s. Screens of an app were not affected.
+
+### Changed
+- README and `docs/comparison.md`: comparison with the stock emulator measured again on emulator 37.3.10.
+
 ## [0.2.12] - 2026-12-31
 
 ### Changed

@@ -1,0 +1,179 @@
+{
+  "date": "2027-01-02T15:19:52.982Z",
+  "pc": {
+    "cpuModel": "Intel(R) Core(TM) Ultra 7 270K Plus",
+    "cores": 24,
+    "ramGB": 31,
+    "os": "win32 10.0.26300"
+  },
+  "emulatorVersion": "37.3.10.0",
+  "method": "WorkingSet64 (Get-Process)",
+  "idleSeconds": 60,
+  "flags": "-avd <name> -port <port> -no-window (nothing else)",
+  "device": "pixel_9 (avdmanager default RAM/cores)",
+  "diskTotalBytes": 29260885574,
+  "allocTotalBytes": 29024628294,
+  "ramTotalMB": 10197,
+  "cpuTotalPercent": 1124.8,
+  "devices": [
+    {
+      "avd": "stock-apis-33",
+      "serial": "emulator-5580",
+      "image": "android-33/google_apis",
+      "api": 33,
+      "avdDirBytes": 3217352460,
+      "diskBytes": 11991854014,
+      "bootSeconds": 44.4,
+      "readySeconds": 44.4,
+      "ramMB": 3068,
+      "cpuPercent": 273.9,
+      "allocAvdBytes": 3153389324
+    },
+    {
+      "avd": "stock-apis-34",
+      "serial": "emulator-5582",
+      "image": "android-34/google_apis",
+      "api": 34,
+      "avdDirBytes": 4046155687,
+      "diskBytes": 8515258097,
+      "bootSeconds": 43.4,
+      "readySeconds": 43.4,
+      "ramMB": 3573,
+      "cpuPercent": 329.7,
+      "allocAvdBytes": 3963842471
+    },
+    {
+      "avd": "stock-apis-36",
+      "serial": "emulator-5584",
+      "image": "android-36/google_apis",
+      "api": 36,
+      "avdDirBytes": 4168365140,
+      "diskBytes": 8753773463,
+      "bootSeconds": 60.2,
+      "readySeconds": 60.2,
+      "ramMB": 3556,
+      "cpuPercent": 521.2,
+      "allocAvdBytes": 4078384212
+    }
+  ],
+  "rounds": [
+    {
+      "date": "2027-01-02T15:19:52.982Z",
+      "pc": {
+        "cpuModel": "Intel(R) Core(TM) Ultra 7 270K Plus",
+        "cores": 24,
+        "ramGB": 31,
+        "os": "win32 10.0.26300"
+      },
+      "emulatorVersion": "37.3.10.0",
+      "method": "WorkingSet64 (Get-Process)",
+      "idleSeconds": 60,
+      "flags": "-avd <name> -port <port> -no-window (nothing else)",
+      "device": "pixel_9 (avdmanager default RAM/cores)",
+      "diskTotalBytes": 29260885574,
+      "allocTotalBytes": 29024628294,
+      "ramTotalMB": 10197,
+      "cpuTotalPercent": 1124.8,
+      "devices": [
+        {
+          "avd": "stock-apis-33",
+          "serial": "emulator-5580",
+          "image": "android-33/google_apis",
+          "api": 33,
+          "avdDirBytes": 3217352460,
+          "diskBytes": 11991854014,
+          "bootSeconds": 44.4,
+          "readySeconds": 44.4,
+          "ramMB": 3068,
+          "cpuPercent": 273.9,
+          "allocAvdBytes": 3153389324
+        },
+        {
+          "avd": "stock-apis-34",
+          "serial": "emulator-5582",
+          "image": "android-34/google_apis",
+          "api": 34,
+          "avdDirBytes": 4046155687,
+          "diskBytes": 8515258097,
+          "bootSeconds": 43.4,
+          "readySeconds": 43.4,
+          "ramMB": 3573,
+          "cpuPercent": 329.7,
+          "allocAvdBytes": 3963842471
+        },
+        {
+          "avd": "stock-apis-36",
+          "serial": "emulator-5584",
+          "image": "android-36/google_apis",
+          "api": 36,
+          "avdDirBytes": 4168365140,
+          "diskBytes": 8753773463,
+          "bootSeconds": 60.2,
+          "readySeconds": 60.2,
+          "ramMB": 3556,
+          "cpuPercent": 521.2,
+          "allocAvdBytes": 4078384212
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02T15:21:58.435Z",
+      "pc": {
+        "cpuModel": "Intel(R) Core(TM) Ultra 7 270K Plus",
+        "cores": 24,
+        "ramGB": 31,
+        "os": "win32 10.0.26300"
+      },
+      "emulatorVersion": "37.3.10.0",
+      "method": "WorkingSet64 (Get-Process)",
+      "idleSeconds": 60,
+      "flags": "-avd <name> -port <port> -no-window (nothing else)",
+      "device": "pixel_9 (avdmanager default RAM/cores)",
+      "diskTotalBytes": 29332908729,
+      "allocTotalBytes": 29034392249,
+      "ramTotalMB": 10163,
+      "cpuTotalPercent": 963.7,
+      "devices": [
+        {
+          "avd": "stock-apis-33",
+          "serial": "emulator-5580",
+          "image": "android-33/google_apis",
+          "api": 33,
+          "avdDirBytes": 3248219011,
+          "diskBytes": 12022720565,
+          "bootSeconds": 28.5,
+          "readySeconds": 28.5,
+          "ramMB": 3051,
+          "cpuPercent": 195.8,
+          "allocAvdBytes": 3184386947
+        },
+        {
+          "avd": "stock-apis-34",
+          "serial": "emulator-5582",
+          "image": "android-34/google_apis",
+          "api": 34,
+          "avdDirBytes": 3988418471,
+          "diskBytes": 8457520881,
+          "bootSeconds": 44.4,
+          "readySeconds": 44.4,
+          "ramMB": 3572,
+          "cpuPercent": 383.1,
+          "allocAvdBytes": 3818418087
+        },
+        {
+          "avd": "stock-apis-36",
+          "serial": "emulator-5584",
+          "image": "android-36/google_apis",
+          "api": 36,
+          "avdDirBytes": 4267258960,
+          "diskBytes": 8852667283,
+          "bootSeconds": 42,
+          "readySeconds": 42,
+          "ramMB": 3540,
+          "cpuPercent": 384.8,
+          "allocAvdBytes": 4202574928
+        }
+      ]
+    }
+  ]
+}

@@ -32,24 +32,24 @@ Android emulator, app checks and screenshots: use `crewdroid` (run `crewdroid he
 
 ## Why not the stock emulator
 
-One device against Android Studio's default AVD, same PC, median of 3 runs:
+One device against Android Studio's default AVD, same PC, median of 3 runs (2027-01, emulator 37.3.10, Android 16; tokens on Android 14):
 
 | | Android Studio default AVD | crewdroid |
 |---|---|---|
-| Host RAM | 3388 MB | **1472 MB** |
-| Disk (AVD + system image) | 7.29 GiB | **2.09 GiB** |
-| Read the screen, CLI / MCP | 2074.1 ms | **370.7 ms** / **175.2 ms** |
-| Screenshot, CLI / MCP | 723.7 ms | **445.6 ms** / **286.3 ms** |
-| Model input tokens per task (estimate) | 6183 (screenshots) | **1882** (text outline) |
+| Host RAM | 3416 MB | **1496 MB** |
+| Disk (AVD + system image) | 7.37 GiB | **2.11 GiB** |
+| Read the screen, CLI / MCP | 1974.5 ms | **289.7 ms** / **116.8 ms** |
+| Screenshot, CLI / MCP | 561.5 ms | **289.1 ms** / **122.4 ms** |
+| Model input tokens per task (estimate) | 6183 (screenshots) | **1652** (text outline) |
 
 Three devices, against three stock `google_apis` AVDs:
 
 | | stock | crewdroid |
 |---|---|---|
-| Disk | 24.7 GiB (file length) | 6.99 GiB (allocated) |
-| Host RAM | 8.45 GB | 3.93 GB |
+| Disk | 27.0 GiB | **5.7 GiB** |
+| Host RAM | 10.2 GB | **4.4-4.6 GB** |
 
-Boot time is a tie and idle CPU is not lower. Method, raw data and an app built by an agent on both sides (13 min 42 s against 40 min 30 s, one run each): [docs/comparison.md](docs/comparison.md).
+Starting from a snapshot to the first screen read takes about the same with the CLI (7.5 s against 7.9 s). Method, raw data and an app built by an agent on both sides (13 min 42 s against 40 min 30 s, one run each): [docs/comparison.md](docs/comparison.md).
 
 ## What it does
 

@@ -1,0 +1,158 @@
+{
+  "note": "crewdroid measure --up 3, three of four rounds (the first round's file was overwritten: 1509/1532/1530 MB, 7.8/56.7/35.9 % CPU). Disk allocated, AVD dirs + system images: 5.37 GiB, plus 0.32 GiB clone overlays while the three run.",
+  "rounds": [
+    {
+      "date": "2027-01-02T15:17:00.484Z",
+      "pc": {
+        "cpuModel": "Intel(R) Core(TM) Ultra 7 270K Plus",
+        "cores": 24,
+        "ramGB": 31,
+        "os": "win32 10.0.26300"
+      },
+      "emulatorVersion": "37.3.10.0",
+      "method": "WorkingSet64 (Get-Process)",
+      "idleSeconds": 60,
+      "diskTotalBytes": 26169032783,
+      "devices": [
+        {
+          "avd": "crew-android-31-google_atd",
+          "serial": "emulator-5580",
+          "profile": "s22",
+          "api": 31,
+          "avdDirBytes": 7688083843,
+          "diskBytes": 12160731778,
+          "bootSeconds": 6.6,
+          "readySeconds": 23.2,
+          "ramMB": 1491,
+          "cpuPercent": 8.9
+        },
+        {
+          "avd": "crew-android-34-google_atd",
+          "serial": "emulator-5582",
+          "profile": "s24ultra",
+          "api": 34,
+          "avdDirBytes": 1489800863,
+          "diskBytes": 10248590358,
+          "bootSeconds": 3.4,
+          "readySeconds": 21.2,
+          "ramMB": 1500,
+          "cpuPercent": 48.7
+        },
+        {
+          "avd": "crew-android-36-google_atd",
+          "serial": "emulator-5584",
+          "profile": "s26ultra",
+          "api": 36,
+          "avdDirBytes": 1695102076,
+          "diskBytes": 3759710647,
+          "bootSeconds": 2.3,
+          "readySeconds": 18.8,
+          "ramMB": 1512,
+          "cpuPercent": 32.7
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02T15:49:52.661Z",
+      "pc": {
+        "cpuModel": "Intel(R) Core(TM) Ultra 7 270K Plus",
+        "cores": 24,
+        "ramGB": 31,
+        "os": "win32 10.0.26300"
+      },
+      "emulatorVersion": "37.3.10.0",
+      "method": "WorkingSet64 (Get-Process)",
+      "idleSeconds": 60,
+      "diskTotalBytes": 26169032818,
+      "devices": [
+        {
+          "avd": "crew-android-31-google_atd",
+          "serial": "emulator-5580",
+          "profile": "s22",
+          "api": 31,
+          "avdDirBytes": 7688083878,
+          "diskBytes": 12160731813,
+          "bootSeconds": 6.5,
+          "readySeconds": 24.3,
+          "ramMB": 1523,
+          "cpuPercent": 29.5
+        },
+        {
+          "avd": "crew-android-34-google_atd",
+          "serial": "emulator-5582",
+          "profile": "s24ultra",
+          "api": 34,
+          "avdDirBytes": 1489800863,
+          "diskBytes": 10248590358,
+          "bootSeconds": 4.5,
+          "readySeconds": 24.1,
+          "ramMB": 1500,
+          "cpuPercent": 64.9
+        },
+        {
+          "avd": "crew-android-36-google_atd",
+          "serial": "emulator-5584",
+          "profile": "s26ultra",
+          "api": 36,
+          "avdDirBytes": 1695102076,
+          "diskBytes": 3759710647,
+          "bootSeconds": 4.5,
+          "readySeconds": 24.5,
+          "ramMB": 1474,
+          "cpuPercent": 34.3
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02T15:52:03.256Z",
+      "pc": {
+        "cpuModel": "Intel(R) Core(TM) Ultra 7 270K Plus",
+        "cores": 24,
+        "ramGB": 31,
+        "os": "win32 10.0.26300"
+      },
+      "emulatorVersion": "37.3.10.0",
+      "method": "WorkingSet64 (Get-Process)",
+      "idleSeconds": 60,
+      "diskTotalBytes": 26169032818,
+      "devices": [
+        {
+          "avd": "crew-android-31-google_atd",
+          "serial": "emulator-5580",
+          "profile": "s22",
+          "api": 31,
+          "avdDirBytes": 7688083878,
+          "diskBytes": 12160731813,
+          "bootSeconds": 6.5,
+          "readySeconds": 25.4,
+          "ramMB": 1499,
+          "cpuPercent": 8.9
+        },
+        {
+          "avd": "crew-android-34-google_atd",
+          "serial": "emulator-5582",
+          "profile": "s24ultra",
+          "api": 34,
+          "avdDirBytes": 1489800863,
+          "diskBytes": 10248590358,
+          "bootSeconds": 3.8,
+          "readySeconds": 23.7,
+          "ramMB": 1482,
+          "cpuPercent": 72.4
+        },
+        {
+          "avd": "crew-android-36-google_atd",
+          "serial": "emulator-5584",
+          "profile": "s26ultra",
+          "api": 36,
+          "avdDirBytes": 1695102076,
+          "diskBytes": 3759710647,
+          "bootSeconds": 4.6,
+          "readySeconds": 24.1,
+          "ramMB": 1457,
+          "cpuPercent": 39.6
+        }
+      ]
+    }
+  ]
+}

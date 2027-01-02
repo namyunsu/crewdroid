@@ -3,9 +3,9 @@
 // `crewdroid measure --up 3` (src/up.ts measureUp): 3 s launch stagger, disk = AVD dir + system image counted once,
 // host RAM (working set) and idle CPU over the same 60 s window after all booted. Deletes its stock-atd-* AVDs at the end.
 //   node scripts/measure-stock.mjs [--idle-seconds 60] [--base-port 5580] [--rounds 2]     (boots its own 3 emulators, ~3 min per round)
-// Writes docs/measurements/baseline-atd.{json,md}.
+// Writes docs/measurements/baseline-atd.{json,md}; with --tag google_apis (the images Android Studio offers) baseline-apis.{json,md}.
 import { spawnSync } from "node:child_process";
-import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { cpus, release, tmpdir, totalmem } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -19,7 +19,7 @@ import { emulatorPath, sdkRoot } from "../src/sdk.ts";
 import { sleep } from "../src/snapshot.ts";
 import { claimEmulators, down } from "../src/up.ts";
 
-const { values: v } = parseArgs({ options: { "idle-seconds": { type: "string", default: "60" }, "base-port": { type: "string", default: "5580" }, rounds: { type: "string", default: "2" } } });
+const { values: v } = parseArgs({ options: { "idle-seconds": { type: "string", default: "60" }, "base-port": { type: "string", default: "5580" }, rounds: { type: "string", default: "2" }, tag: { type: "string", default: "google_atd" } } });
 const IDLE = Number(v["idle-seconds"]), BASE = Number(v["base-port"]), ROUNDS = Number(v.rounds);
 const out = join(import.meta.dirname, "..", "docs", "measurements");
 const bat = (n) => join(sdkRoot(), "cmdline-tools", "latest", "bin", process.platform === "win32" ? `${n}.bat` : n);
@@ -27,9 +27,12 @@ const q = (s) => (process.platform === "win32" ? `"${s}"` : s);
 const manager = (args, input = "no\n") => { const r = spawnSync(q(bat("avdmanager")), args.map(q), { shell: process.platform === "win32", input, encoding: "utf8", windowsHide: true }); return { code: r.status, out: (r.stdout ?? "") + (r.stderr ?? "") }; };
 const re = (name) => `(^|[ @"])${name}([ "]|$)`;
 
-const images = atdImages().filter((x) => x.api <= 36); // same three images `up --count 3` picks (assign() in src/profiles.ts)
-if (images.length < 3) throw new Error(`need 3 google_atd images, have ${images.length}`);
-const stock = images.slice(0, 3).map((x, i) => ({ ...x, avd: `stock-atd-${x.api}`, port: BASE + 2 * i, serial: `emulator-${BASE + 2 * i}` }));
+const TAG = v.tag, ATD = TAG === "google_atd", FILE = ATD ? "baseline-atd" : "baseline-apis";
+const sysImages = join(sdkRoot(), "system-images");
+const images = ATD ? atdImages().filter((x) => x.api <= 36) // same three images `up --count 3` picks (assign() in src/profiles.ts)
+  : readdirSync(sysImages).filter((d) => /^android-\d+$/.test(d) && existsSync(join(sysImages, d, TAG))).map((d) => ({ image: `${d}/${TAG}`, api: Number(d.slice(8)) })).filter((x) => x.api <= 36).sort((a, b) => a.api - b.api);
+if (images.length < 3) throw new Error(`need 3 ${TAG} images, have ${images.length}`);
+const stock = images.slice(0, 3).map((x, i) => ({ ...x, avd: `stock-${ATD ? "atd" : "apis"}-${x.api}`, port: BASE + 2 * i, serial: `emulator-${BASE + 2 * i}` }));
 
 claimEmulators(); // same lock as up/down; throws if another live run owns the emulators
 await down(); // fresh: no crew-* instance running
@@ -88,26 +91,25 @@ try {
 const rounds = [];
 for (let i = 0; i < ROUNDS; i++) rounds.push(await round()); // each round creates fresh AVDs, boots them, measures, deletes them
 const result = { ...rounds[0], rounds };
-writeFileSync(join(out, "baseline-atd.json"), JSON.stringify(result, null, 2) + "\n");
+writeFileSync(join(out, `${FILE}.json`), JSON.stringify(result, null, 2) + "\n");
 const g = (b) => (b / 2 ** 30).toFixed(2);
 const rng = (f, d = 0) => { const a = rounds.map(f); return Math.min(...a).toFixed(d) === Math.max(...a).toFixed(d) ? Math.min(...a).toFixed(d) : `${Math.min(...a).toFixed(d)}-${Math.max(...a).toFixed(d)}`; };
-const md = `# Baseline: stock google_atd AVDs x3 (T70)
+const md = `# Baseline: stock ${TAG} AVDs x3 (T70)
 
-- Date: ${result.date.slice(0, 10)} · raw: \`baseline-atd.json\` · script: \`scripts/measure-stock.mjs\` · n=${rounds.length} rounds (fresh AVDs each round)
+- Date: ${result.date.slice(0, 10)} · raw: \`${FILE}.json\` · script: \`scripts/measure-stock.mjs\` · n=${rounds.length} rounds (fresh AVDs each round)
 - PC: ${result.pc.cpuModel.trim()} ${result.pc.cores} threads, ${result.pc.ramGB} GB RAM, ${result.pc.os}
-- Emulator: ${result.emulatorVersion} · images: the same \`google_atd\` images \`up --count 3\` uses (API ${stock.map((s) => s.api).join(", ")})
+- Emulator: ${result.emulatorVersion} · images: \`${TAG}\`${ATD ? ", the same ones \`up --count 3\` uses" : ""} (API ${stock.map((s) => s.api).join(", ")})
 - AVDs: \`avdmanager create avd -d pixel_9\`, default RAM/cores, fresh (never run before), launched \`${result.flags}\`; ${IDLE} s idle sampling after all booted, 3 s launch stagger (as \`measure --up 3\`)
 - RAM = ${result.method}; CPU % is of one core (100 % = 1 core); ready = boot_completed (stock has no extra setup steps)
-- Disk, two metrics (AVD dir + system image, each image once): **allocated** = bytes really on disk (sparse holes and NTFS compression excluded, \`allocBytes\` as in slim.md; the metric of crewdroid's 6.99 GiB) and **logical** = summed file lengths (\`dirBytes\`; the metric of the old google_apis 24.74 GiB).
+- Disk, two metrics (AVD dir + system image, each image once): **allocated** = bytes really on disk (sparse holes and NTFS compression excluded, \`allocBytes\` as in slim.md) and **logical** = summed file lengths (\`dirBytes\`).
 
 | Round | Disk allocated | Disk logical | Host RAM | Idle CPU | Boot / ready (API ${stock.map((s) => s.api).join(" / ")}) |
 |---|---|---|---|---|---|
 ${rounds.map((r, i) => `| ${i + 1} | ${g(r.allocTotalBytes)} GiB | ${g(r.diskTotalBytes)} GiB | ${(r.ramTotalMB / 1000).toFixed(2)} GB | ${Math.round(r.cpuTotalPercent)} % | ${r.devices.map((d) => d.readySeconds).join(" / ")} s |`).join("\n")}
 
 - Range over ${rounds.length} rounds: disk allocated **${rng((r) => r.allocTotalBytes / 2 ** 30, 2)} GiB** (logical ${rng((r) => r.diskTotalBytes / 2 ** 30, 2)} GiB), RAM **${rng((r) => r.ramTotalMB / 1000, 2)} GB**, idle CPU **${rng((r) => r.cpuTotalPercent)} %**.
-- Second baseline (stock \`google_apis\`, API 33, 2026-10-23): \`baseline.json\` / \`baseline.md\` — 24.74 GiB **logical** (not re-measured as allocated; the AVDs are gone), 8.45 GB, ~1000 %.
-- crewdroid \`up --count 3\` (3 read-only clones, slimmed): 6.99 GiB allocated (slim.md), 3.93 GB, ~600 %.
+- crewdroid on the same PC: \`up3.json\`.
 `;
-writeFileSync(join(out, "baseline-atd.md"), md);
+writeFileSync(join(out, `${FILE}.md`), md);
 console.log(md);
 console.log(JSON.stringify({ alloc: rng((r) => r.allocTotalBytes / 2 ** 30, 2), ramGB: rng((r) => r.ramTotalMB / 1000, 2), cpu: rng((r) => r.cpuTotalPercent) }));

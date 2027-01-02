@@ -1,5 +1,5 @@
 {
-  "date": "2026-10-29T00:03:15.422Z",
+  "date": "2027-01-02T15:33:45.811Z",
   "task": "open the Field Notes demo app, add a note 'Fix pump #3', confirm it appears in the list",
   "device": {
     "profile": "s24ultra",
@@ -17,10 +17,10 @@
     "path": "A",
     "runs": 5,
     "ok": 5,
-    "tokensPerTask": 1882,
-    "secondsPerTask": 10.58,
-    "toolCallsPerTask": 6.2,
-    "payloadBytesPerTask": 7545,
+    "tokensPerTask": 1652,
+    "secondsPerTask": 4.97,
+    "toolCallsPerTask": 6,
+    "payloadBytesPerTask": 6618,
     "observeCallsPerTask": 2,
     "images": [],
     "steps": [
@@ -28,23 +28,23 @@
         "step": "launch",
         "tool": "launch",
         "runs": 5,
-        "seconds": 6.61,
-        "bytes": 198,
+        "seconds": 2.89,
+        "bytes": 197,
         "tokens": 50
       },
       {
         "step": "observe (screen)",
         "tool": "screen",
         "runs": 5,
-        "seconds": 0.48,
-        "bytes": 1704,
-        "tokens": 424
+        "seconds": 0.22,
+        "bytes": 1720,
+        "tokens": 428
       },
       {
         "step": "tap New note (+screen)",
         "tool": "tap",
         "runs": 5,
-        "seconds": 1.58,
+        "seconds": 0.69,
         "bytes": 399,
         "tokens": 100
       },
@@ -52,7 +52,7 @@
         "step": "type into title (+screen)",
         "tool": "type",
         "runs": 5,
-        "seconds": 0.48,
+        "seconds": 0.33,
         "bytes": 419,
         "tokens": 105
       },
@@ -60,72 +60,64 @@
         "step": "tap Save (+screen)",
         "tool": "tap",
         "runs": 5,
-        "seconds": 1.04,
-        "bytes": 1725,
-        "tokens": 429
+        "seconds": 0.71,
+        "bytes": 1775,
+        "tokens": 441
       },
       {
         "step": "confirm (logs)",
         "tool": "logs",
         "runs": 5,
-        "seconds": 0.25,
-        "bytes": 2752,
-        "tokens": 687
-      },
-      {
-        "step": "re-check (screen; Save's screen lacked the note)",
-        "tool": "screen",
-        "runs": 1,
-        "seconds": 0.69,
-        "bytes": 1736,
-        "tokens": 432
+        "seconds": 0.13,
+        "bytes": 2108,
+        "tokens": 528
       }
     ],
     "perCall": {
-      "screen": 0.52,
-      "tap": 1.31,
-      "type": 0.48,
-      "logs": 0.25
+      "screen": 0.22,
+      "tap": 0.7,
+      "type": 0.33,
+      "logs": 0.13
     },
     "perRun": [
       {
         "run": 1,
         "ok": true,
-        "seconds": 11.9,
-        "tokens": 1826,
-        "bytes": 7323,
+        "seconds": 5.65,
+        "tokens": 1662,
+        "bytes": 6660,
         "calls": 6
       },
       {
         "run": 2,
         "ok": true,
-        "seconds": 11.72,
-        "tokens": 2304,
-        "bytes": 9238,
-        "calls": 7
+        "seconds": 5.4,
+        "tokens": 1662,
+        "bytes": 6659,
+        "calls": 6
       },
       {
         "run": 3,
         "ok": true,
-        "seconds": 12.21,
-        "tokens": 1826,
-        "bytes": 7323,
+        "seconds": 4.54,
+        "tokens": 1662,
+        "bytes": 6660,
         "calls": 6
       },
       {
         "run": 4,
         "ok": true,
-        "seconds": 8.83,
-        "tokens": 1740,
-        "bytes": 6976,
+        "seconds": 4.6,
+        "tokens": 1662,
+        "bytes": 6660,
         "calls": 6
       },
       {
         "run": 5,
         "ok": true,
-        "seconds": 8.22,
-        "tokens": 1712,
-        "bytes": 6863,
+        "seconds": 4.64,
+        "tokens": 1610,
+        "bytes": 6453,
         "calls": 6
       }
     ],
@@ -136,15 +128,15 @@
     "runs": 5,
     "ok": 5,
     "tokensPerTask": 6183,
-    "secondsPerTask": 10.46,
+    "secondsPerTask": 5.24,
     "toolCallsPerTask": 8,
-    "payloadBytesPerTask": 931301,
+    "payloadBytesPerTask": 777459,
     "observeCallsPerTask": 4,
     "images": [
       {
         "width": 1080,
         "height": 2340,
-        "bytes": 242621,
+        "bytes": 223925,
         "tokens": 1513
       }
     ],
@@ -153,23 +145,23 @@
         "step": "launch",
         "tool": "launch",
         "runs": 5,
-        "seconds": 6.11,
-        "bytes": 198,
+        "seconds": 2.91,
+        "bytes": 197,
         "tokens": 50
       },
       {
         "step": "observe (shot)",
         "tool": "shot",
         "runs": 5,
-        "seconds": 0.85,
-        "bytes": 242689,
+        "seconds": 0.24,
+        "bytes": 223993,
         "tokens": 1530
       },
       {
         "step": "tap New note (x,y)",
         "tool": "tap",
         "runs": 5,
-        "seconds": 0.23,
+        "seconds": 0.07,
         "bytes": 15,
         "tokens": 4
       },
@@ -177,15 +169,15 @@
         "step": "observe (shot)",
         "tool": "shot",
         "runs": 5,
-        "seconds": 1,
-        "bytes": 246237,
+        "seconds": 1.05,
+        "bytes": 164652,
         "tokens": 1530
       },
       {
         "step": "type",
         "tool": "type",
         "runs": 5,
-        "seconds": 0.65,
+        "seconds": 0.08,
         "bytes": 19,
         "tokens": 5
       },
@@ -193,15 +185,15 @@
         "step": "observe (shot)",
         "tool": "shot",
         "runs": 5,
-        "seconds": 0.67,
-        "bytes": 184047,
+        "seconds": 0.15,
+        "bytes": 169273,
         "tokens": 1530
       },
       {
         "step": "tap Save (x,y)",
         "tool": "tap",
         "runs": 5,
-        "seconds": 0.18,
+        "seconds": 0.06,
         "bytes": 15,
         "tokens": 4
       },
@@ -209,83 +201,83 @@
         "step": "confirm (shot)",
         "tool": "shot",
         "runs": 5,
-        "seconds": 0.76,
-        "bytes": 258082,
+        "seconds": 0.67,
+        "bytes": 219295,
         "tokens": 1530
       }
     ],
     "perCall": {
-      "tap": 0.21,
-      "type": 0.65,
-      "shot": 0.82
+      "tap": 0.06,
+      "type": 0.08,
+      "shot": 0.53
     },
     "perRun": [
       {
         "run": 1,
         "ok": true,
-        "seconds": 11.56,
+        "seconds": 6.47,
         "tokens": 6183,
-        "bytes": 944170,
+        "bytes": 777460,
         "calls": 8,
-        "untimedLocateSeconds": 1.72
+        "untimedLocateSeconds": 0.81
       },
       {
         "run": 2,
         "ok": true,
-        "seconds": 13.6,
+        "seconds": 5.38,
         "tokens": 6183,
-        "bytes": 908343,
+        "bytes": 777459,
         "calls": 8,
-        "untimedLocateSeconds": 1.73
+        "untimedLocateSeconds": 0.46
       },
       {
         "run": 3,
         "ok": true,
-        "seconds": 10.41,
+        "seconds": 4.77,
         "tokens": 6183,
-        "bytes": 914156,
+        "bytes": 777459,
         "calls": 8,
-        "untimedLocateSeconds": 1.3
+        "untimedLocateSeconds": 0.44
       },
       {
         "run": 4,
         "ok": true,
-        "seconds": 8.57,
+        "seconds": 4.78,
         "tokens": 6183,
-        "bytes": 940841,
+        "bytes": 777459,
         "calls": 8,
-        "untimedLocateSeconds": 0.87
+        "untimedLocateSeconds": 0.44
       },
       {
         "run": 5,
         "ok": true,
-        "seconds": 8.15,
+        "seconds": 4.81,
         "tokens": 6183,
-        "bytes": 948997,
+        "bytes": 777459,
         "calls": 8,
-        "untimedLocateSeconds": 0.79
+        "untimedLocateSeconds": 0.47
       }
     ],
     "failures": []
   },
   "ratio": {
-    "tokens": 3.29,
-    "seconds": 0.99,
-    "payloadBytes": 123.43,
-    "toolCalls": 1.29
+    "tokens": 3.74,
+    "seconds": 1.05,
+    "payloadBytes": 117.48,
+    "toolCalls": 1.33
   },
   "perCallTarget": {
     "maxSeconds": 0.5,
     "screen": {
-      "seconds": 0.52,
-      "ok": false
+      "seconds": 0.22,
+      "ok": true
     },
     "tap": {
-      "seconds": 1.31,
+      "seconds": 0.7,
       "ok": false
     },
     "type": {
-      "seconds": 0.48,
+      "seconds": 0.33,
       "ok": true
     }
   },
@@ -294,26 +286,26 @@
     "serial": "emulator-5580",
     "A": {
       "ok": true,
-      "seconds": 19.11,
-      "tokens": 2543,
+      "seconds": 5.09,
+      "tokens": 2383,
       "perCall": {
-        "observe (screen)": 1.96,
-        "tap New note (+screen)": 3.76,
-        "type into title (+screen)": 1.43,
-        "tap Save (+screen)": 2.03,
-        "confirm (logs)": 0.39
+        "observe (screen)": 0.21,
+        "tap New note (+screen)": 0.77,
+        "type into title (+screen)": 0.44,
+        "tap Save (+screen)": 0.83,
+        "confirm (logs)": 0.12
       }
     },
     "B": {
       "ok": true,
-      "seconds": 19.27,
+      "seconds": 4.72,
       "tokens": 6183,
       "perCall": {
-        "observe (shot)": 1.54,
-        "tap New note (x,y)": 0.28,
-        "type": 3.32,
-        "tap Save (x,y)": 1.13,
-        "confirm (shot)": 1.49
+        "observe (shot)": 0.15,
+        "tap New note (x,y)": 0.05,
+        "type": 0.05,
+        "tap Save (x,y)": 0.05,
+        "confirm (shot)": 0.59
       }
     }
   },
@@ -324,14 +316,14 @@
       "font": 1.3,
       "A": {
         "ok": true,
-        "seconds": 8.22,
-        "tokens": 1723,
+        "seconds": 5.2,
+        "tokens": 1731,
         "perCall": {
-          "observe (screen)": 0.3,
-          "tap New note (+screen)": 0.89,
-          "type into title (+screen)": 0.42,
-          "tap Save (+screen)": 0.92,
-          "confirm (logs)": 0.16
+          "observe (screen)": 0.18,
+          "tap New note (+screen)": 0.63,
+          "type into title (+screen)": 0.36,
+          "tap Save (+screen)": 0.58,
+          "confirm (logs)": 0.13
         }
       },
       "B": {
@@ -345,14 +337,14 @@
       "font": 1.3,
       "A": {
         "ok": true,
-        "seconds": 7.62,
-        "tokens": 1170,
+        "seconds": 4.82,
+        "tokens": 1115,
         "perCall": {
-          "observe (screen)": 0.22,
-          "tap New note (+screen)": 0.89,
-          "type into title (+screen)": 0.42,
-          "tap Save (+screen)": 0.59,
-          "confirm (logs)": 0.16
+          "observe (screen)": 0.14,
+          "tap New note (+screen)": 0.7,
+          "type into title (+screen)": 0.34,
+          "tap Save (+screen)": 0.69,
+          "confirm (logs)": 0.12
         }
       },
       "B": {
@@ -384,28 +376,28 @@
     }
   },
   "firstDevice": {
-    "crewdroidSeconds": 8.4,
+    "crewdroidSeconds": 5.2,
     "crewdroidCmd": "crewdroid up --profile s24ultra --api 34",
-    "crewdroidReadySeconds": 8.2,
-    "crewdroidFirstUpSeconds": 8.2,
-    "stockSeconds": 22.3,
-    "stockFirstBootSeconds": 35.5,
-    "stockQuickBootSeconds": 5.7,
+    "crewdroidReadySeconds": 4.7,
+    "crewdroidFirstUpSeconds": 6.1,
+    "stockSeconds": 14.7,
+    "stockFirstBootSeconds": 32.1,
+    "stockQuickBootSeconds": 3.4,
     "stock": [
       {
         "label": "first boot (fresh AVD)",
         "flags": "-netdelay none -netspeed full -avd bench-stock-34 -port 5592",
-        "seconds": 35.5
+        "seconds": 32.1
       },
       {
         "label": "cold boot",
         "flags": "-netdelay none -netspeed full -avd bench-stock-34 -port 5592 -no-snapshot-load",
-        "seconds": 22.3
+        "seconds": 14.7
       },
       {
         "label": "quick boot (snapshot saved on exit)",
         "flags": "-netdelay none -netspeed full -avd bench-stock-34 -port 5592",
-        "seconds": 5.7
+        "seconds": 3.4
       }
     ],
     "stockAvd": "avdmanager create avd -d medium_phone -k \"system-images;android-34;google_atd;x86_64\" + hw.gpu.mode=auto, hw.keyboard=yes; window shown (minimized), deleted afterwards",

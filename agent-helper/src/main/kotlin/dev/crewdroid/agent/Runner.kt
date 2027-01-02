@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Instrumentation
 import android.app.UiAutomation
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.graphics.Point
 import android.graphics.Rect
 import android.graphics.RectF
@@ -192,11 +191,11 @@ class Runner : Instrumentation() {
         }
     }
 
-    // One colour all over (every 16th row looked at), e.g. a WebView app before its page is drawn. Not black: that is the ATD home screen.
+    // One colour all over (every 16th row looked at), e.g. a WebView app before its page is drawn. Not black: that is the ATD home screen (on API 36 its pixels do not equal Color.BLACK, so alpha and the lowest bit are ignored).
     private fun blank(b: Bitmap): Boolean {
         val first = b.getPixel(0, 0)
         val row = IntArray(b.width)
-        return first != Color.BLACK && (0 until b.height step 16).all { y -> b.getPixels(row, 0, b.width, 0, y, b.width, 1); row.all { it == first } }
+        return first and 0xFEFEFE != 0 && (0 until b.height step 16).all { y -> b.getPixels(row, 0, b.width, 0, y, b.width, 1); row.all { it == first } }
     }
 
     // PNG of the screen once three captures in a row are the same picture (an app start or page animation has ended), 1.2 s at
